@@ -1,0 +1,15 @@
+{
+  "name": "pixel-office-viewer",
+  "version": "0.3.2",
+  "private": true,
+  "description": "像素办公室，本机只读 Codex 实时会话看板",
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node tests/reader.test.cjs && node tests/live.test.cjs && node tests/desktop.test.cjs && node tests/portable.test.cjs",
+    "test:ui": "node tests/browser.test.cjs && node tests/live-browser.test.cjs && node tests/follow-browser.test.cjs",
+    "test:dock": "node tests/dock.test.cjs"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}

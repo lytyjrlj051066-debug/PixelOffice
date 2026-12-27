@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101b2e">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>像素办公室</title>
+<meta name="version" content="%%VERSION%%">
+<link rel="icon" href="data:image/svg+xml,%%ICO%%">
+<style>%%STYLE%%</style>
+</head>
+<body>
+<header class="top"><div class="frame top-in">
+ <div class="brand"><div id="logo"></div><h1>像素办公室</h1></div>
+ <nav aria-label="主视图">
+  <button data-tab="office" aria-current="page"><i data-i="office"></i>办公室</button>
+  <button data-tab="tasks"><i data-i="list"></i>任务列表</button>
+  <button data-tab="deliveries"><i data-i="tray"></i>交付记录<span id="badge" hidden></span></button>
+ </nav>
+ <div class="global"><button id="muter" class="iconBtn" title="开启提示音" aria-label="开启提示音"><i data-i="muted"></i></button>
+ <button class="iconBtn" id="settings" aria-label="显示设置" title="显示设置"><i data-i="settings"></i></button><span class="divider"></span>
+ <button id="plug" class="primary"><i data-i="plug"></i><span>接入会话</span></button></div>
+</div></header>
+<main class="frame">
+ <div id="overview">
+  <section id="studio" class="panel" aria-label="办公室全景">
+   <div id="viewport">
+    <div id="scene">
+     <img id="room" width="1536" height="1024" alt="带有四个工位的像素办公室，左侧是书架，右侧是打印机和沙发" draggable="false" src="data:image/png;base64,%%ROOM%%">
+     <div id="sparkles" aria-hidden="true"></div>
+     <div id="slots"></div>
+    </div>
+    <div class="time"><span id="sun"></span><time id="clock"></time><span class="mini-line"></span><span id="weekday"></span></div>
+    <button id="focus" class="overlay iconBtn" title="放大办公室" aria-label="放大办公室"><i data-i="expand"></i></button>
+   </div>
+   <div class="mapTools">
+    <div class="counter" id="seats"><i data-i="desk"></i><span id="seatsText"></span></div>
+    <button id="switchGroup" class="groupChip" hidden title="选择主会话或查看全部活跃会话"><span>跟随聊天</span><i data-i="down"></i></button>
+    <button id="unfocusGroup" class="groupChip" hidden title="取消会话组筛选">仅本组 <i data-i="x"></i></button>
+    <div id="pages" hidden><button class="tiny" id="prev" aria-label="上一层" title="上一层"><i data-i="left"></i></button><span id="level"></span><button class="tiny" id="next" title="下一层" aria-label="下一层"><i data-i="right"></i></button></div>
+    <div class="mapActions">
+     <button id="zout" class="tiny" title="缩小" aria-label="缩小"><i data-i="minus"></i></button><button id="scale" aria-label="复原视图" title="复原视图">100%</button><button class="tiny" id="zin" title="放大" aria-label="放大"><i data-i="plus"></i></button><span class="divider"></span><button id="reset" class="tiny" title="居中复位" aria-label="居中复位"><i data-i="target"></i></button>
+    </div>
+   </div>
+  </section>
+  <aside id="side">
+   <section class="panel summary">
+    <div class="sectionHd"><h2><i data-i="chart"></i>任务概览</h2><button id="alltasks" class="soft">全部 <i data-i="right"></i></button></div>
+    <div id="counts"></div>
+   </section>
+   <section class="panel detail" id="station">
+    <div class="sectionHd"><h2><i data-i="monitor"></i>工位详情</h2><button class="tag" id="locate" title="定位工位"></button></div>
+    <div id="detail"></div>
+   </section>
+  </aside>
+ </div>
+ <section id="records" hidden class="panel">
+   <div class="recordsHd"><h2 id="listTitle"></h2><div class="filters">
+     <label class="field" id="searchLabel"><i data-i="search"></i><input id="find" type="search" placeholder="搜索会话或任务" aria-label="搜索会话或任务"></label>
+     <div class="field" id="filterWrap"><select aria-label="状态筛选" id="filter"><option value="">所有状态</option><option value="work">进行中</option><option value="wait">待确认</option><option value="done">已完成</option><option value="stop">已中断</option><option value="unknown">待核实</option></select><i data-i="down"></i></div>
+   </div></div>
+   <div id="rows"></div>
+ </section>
+ <footer><button id="connection"><b class="led"></b><span id="connText">未接入会话</span></button>
+ <span id="feedback"></span>
+ <div id="footTools"><button id="refresh" hidden><i data-i="refresh"></i>刷新</button><button id="help"><i data-i="info"></i>使用说明</button></div></footer>
+</main>
+<dialog id="modal" aria-labelledby="dialogTitle">
+ <div class="modalTop"><h2 id="dialogTitle"></h2><button class="iconBtn" id="close" aria-label="关闭对话框"><i data-i="x"></i></button></div>
+ <div id="body"></div>
+</dialog>
+<input hidden type="file" multiple id="logFiles" accept=".jsonl,.json">
+<input hidden type="file" id="fileTree" webkitdirectory multiple>
+<div id="notice" role="status" aria-live="polite" hidden></div>
+<div id="drop" hidden><div><i data-i="file"></i>松开以读取本地会话记录</div></div>
+<script id="parser" type="text/plain">%%PARSER%%</script>
+<script>%%ART%%
+%%APP%%
+%%SOURCE%%</script>
+</body></html>

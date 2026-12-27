@@ -1,0 +1,36 @@
+{
+  "description": "虚构的花店项目，供本机离线导入和界面预览使用。",
+  "tasks": [
+    {
+      "id": "demo-01",
+      "name": "花店主页",
+      "title": "制作花店开业页",
+      "status": "working",
+      "lastMessage": "首页已排好三款当季花束，正在把取花时间和门店地址放到预约按钮旁。"
+    },
+    {
+      "id": "demo-02",
+      "parentId": "demo-01",
+      "name": "移动端预览",
+      "title": "检查手机端排版",
+      "status": "working",
+      "lastMessage": "正在检查窄屏上的花束名称和价格是否完整显示。"
+    },
+    {
+      "id": "demo-03",
+      "parentId": "demo-01",
+      "name": "配色方案",
+      "title": "确认花束主色",
+      "status": "waiting",
+      "lastMessage": "需要在奶油白和浅杏色之间选择一种主色。"
+    },
+    {
+      "id": "demo-04",
+      "parentId": "demo-01",
+      "name": "商品清单",
+      "title": "整理商品清单",
+      "status": "completed",
+      "reply": "已按花材、规格和价格整理三款花束的商品信息。"
+    }
+  ]
+}
