@@ -35,35 +35,67 @@ function avatar(id,pose='back'){
   if(pose==='walk'){b(21,28,18,15,edge);b(23,28,14,13,'#fff2c8');b(24,31,10,1,'#8fb0cb');b(24,34,8,1,'#8fb0cb');b(19,34,5,4,'#ffbc81')}
  })
 }
-function seatName(i){return 'A'+String(i+1).padStart(2,'0')}
+function seatName(i){return officePlan.seats[i]?.code||''}
+// A filtered list can put a child at A01. Use the session metadata, never the seat index.
+function isSupervisor(t){
+ return t?.sub===false&&!t.parent&&!!(feed?.live||feed?.codexLogs);
+}
+const supervisorMark='<svg aria-hidden="true" viewBox="0 0 13 10" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h2v2h2V2h1V1h1V0h1v1h1v1h1v1h2V1h2v3h-1v3H1V4H0zM1 8h11v2H1z"/><path fill="#fff2a7" d="M6 4h1v2H6z"/></svg>';
+const leadCenter=[760,273];
+function taskBubble(t,x,y,extra=''){
+ if(!t||!prefs.bubbles)return '';
+ const on=t.kind==='work'||t.kind==='wait';
+ const title=feed?.live&&t.sub&&!t.title?(t.name||shortID(t))+' · '+(on?t.step||words[t.kind]:words[t.kind]):t.title||t.agentPath?.split("/").pop()||t.name||shortID(t);
+ return '<span class="speech '+extra+'" style="left:'+x/1536*100+'%;bottom:'+(1-y/1024)*100+'%"><em></em><b>'+esc(title)+'</b></span>';
+}
+function drawSupervisor(index,t,mode){
+ const s=t?.kind||'empty',active=index===selected;
+ const label=seatName(index)+' · 主管工位 · '+(t?words[s]+' · '+taskName(t):'空闲');
+ const display='<span class="supervisorPlate" aria-hidden="true">'+supervisorMark+'主管工位</span>';
+ const sprite=coord(560,126,400,312);
+ let visual='<span class="leadFurniture chair" style="'+sprite+'">'+supervisorChair+'</span>';
+ if(t&&(s==='work'||s==='wait'||mode==='out')){
+  visual+='<span class="occupant '+(mode||'')+'" style="'+coord(680,130,160,115.2)+'">'+avatar(t.id,'face')+'</span>';
+ }
+ visual+='<span class="leadFurniture front" style="'+sprite+'">'+supervisorTable+'</span>';
+ visual+=taskBubble(t,760,112,'leadSpeech');
+ if(t&&mode==='out'&&prefs.motion){
+  visual+='<span class="runner" style="'+coord(706,330,108,125)+';--dx:0cqw;--dy:32cqw">'+avatar(t.id,'walk')+'</span>';
+ }
+ return '<div class="workspot leadSeat '+(active?'chosen':'')+'" data-state="'+s+'">'+visual+
+  '<button class="hit" data-seat="'+index+'" data-position="supervisor" aria-pressed="'+active+'" aria-label="'+esc(label)+'" style="'+coord(564,122,392,296)+'">'+display+'</button></div>';
+}
 function coord(x,y,w,h){return 'left:'+100*x/1536+'%;top:'+100*y/1024+'%;width:'+100*w/1536+'%;height:'+100*h/1024+'%'}
-function drawDesk(j,index,t,mode){
- const [cx,cy,x,y,w,h,...pt]=geometry[j], label=seatName(index),s=t?.kind||'empty',x0=pt[6]-4,y0=cy-h/2-6,bw=pt[4]+4-x0,bh=y+101-y0;
+function drawDesk(j,index,t,mode,hasLead){
+ const [cx,cy,x,y,w,h,...pt]=geometry[j], label=seatName(index),s=t?.kind||'empty',x0=hasLead&&j===1?961:pt[6]-4,y0=cy-h/2-6,bw=(hasLead&&j===0?556:pt[4]+4)-x0,bh=y+101-y0;
  const on=t&&(s==='work'||s==='wait'), active=index===selected;
  let graphic='<span class="monitor" style="'+coord(cx-w/2,cy-h/2,w,h)+'"><span class="digits">'+idArt(index)+'</span></span>';
  if(on||mode==='out'){
   const size=j<2?176:200;
   graphic+='<span class="occupant '+(mode||'')+'" style="'+coord(x-size/2,y-size*.72+2,size,size*.72)+'">'+avatar(t.id)+'</span>';
  }
- if(t&&prefs.bubbles){
-  const title=feed?.live&&t.sub&&!t.title?(t.name||shortID(t))+' · '+(on?t.step||words[s]:words[s]):t.title||t.agentPath?.split("/").pop()||t.name||shortID(t);
-  graphic+='<span class="speech" style="left:'+cx/1536*100+'%;bottom:'+(1-(cy-h/2-12)/1024)*100+'%"><em></em><b>'+esc(title)+'</b></span>';
- }
+ const offset=hasLead&&j<2;
+ graphic+=taskBubble(t,cx,cy-h/2-12,offset?(j===0?'nearLeft':'nearRight'):'');
  if(t&&mode==='out'&&prefs.motion){
   graphic+='<span class="runner" style="'+coord(x-56,y-40,112,130)+';--dx:'+(j%2?-19:20)+'cqw;--dy:'+(j<2?34:13)+'cqw">'+avatar(t.id,'walk')+'</span>';
  }
  const pts=Array.from({length:4},(_,n)=>pt[2*n]+','+pt[2*n+1]).join(' ');
  graphic+='<svg aria-hidden="true" class="outlineDesk" viewBox="0 0 1536 1024"><polygon points="'+pts+'"/></svg>';
  const title=label+' · '+(t?words[s]+' · '+(t.title||t.name||shortID(t)):'空闲工位');
- return '<div class="workspot '+(active?'chosen':'')+'" data-state="'+s+'">'+graphic+'<button class="hit" data-seat="'+index+'" style="'+coord(x0,y0,bw,bh)+'" aria-label="'+esc(title)+'" aria-pressed="'+active+'"></button></div>';
+ return '<div class="workspot regularSeat '+(active?'chosen':'')+'" data-state="'+s+'">'+graphic+
+  '<button class="hit" data-seat="'+index+'" data-position="'+j+'" style="'+coord(x0,y0,bw,bh)+'" aria-label="'+esc(title)+'" aria-pressed="'+active+'"></button></div>';
 }
 function fillSeats(transitions=new Map()){
- const first=Math.floor(selected/4)*4, count=Math.max(1,Math.ceil(mapping.length/4));
+ const {floors}=officePlan, {boss,desks}=floors[currentFloor];
  const was=document.activeElement?.dataset?.seat;
- $('slots').innerHTML=geometry.map((g,i)=>drawDesk(i,i+first,mapping[i+first],transitions.get(mapping[i+first]?.id))).join('');
- $('pages').hidden=count<=1;
- $('prev').disabled=!first;$('next').disabled=first+4>=mapping.length;$('level').textContent=(first/4+1)+' / '+count+' 层';
- $('seatsText').innerHTML=mapping.length?'已显示 <strong>'+mapping.length+'</strong> 个会话':'共 <strong>4</strong> 个工位';
+ const head=boss===null?'':drawSupervisor(boss,mapping[boss],transitions.get(mapping[boss]?.id));
+ const staff=desks.map((index,j)=>drawDesk(j,index,mapping[index],transitions.get(mapping[index]?.id),boss!==null));
+ $('slots').innerHTML=head+staff.join('');
+ $('pages').hidden=floors.length<=1;
+ $('prev').disabled=currentFloor===0;
+ $('next').disabled=currentFloor+1>=floors.length;
+ $('level').textContent=(currentFloor+1)+' / '+floors.length+' 层';
+ $('seatsText').innerHTML=mapping.length?'共 <strong>'+mapping.length+'</strong> 个会话':boss===null?'每层 <strong>4</strong> 个普通工位':'<strong>1</strong> 个主管工位 · <strong>4</strong> 个普通工位';
  if(was!=null)document.querySelector('[data-seat="'+was+'"]')?.focus({preventScroll:true});
 }
 for(let n=0;n<23;n++){

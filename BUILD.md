@@ -1,6 +1,6 @@
 # 构建与测试
 
-在源码根目录执行。下载的 Windows 发行 ZIP 仅含运行文件和说明，重新构建请使用 [v0.3.2 源码](https://github.com/lytyjrlj051066-debug/PixelOffice/tree/v0.3.2)。
+在源码根目录执行。下载的 Windows 发行 ZIP 仅含运行文件和说明，重新构建请使用 [v0.6.0 源码](https://github.com/lytyjrlj051066-debug/PixelOffice/tree/v0.6.0)。
 
 ## 单文件网页和本机服务
 
@@ -8,6 +8,7 @@
 
 ```sh
 node build.cjs
+node tests/floors.test.cjs
 node tests/reader.test.cjs
 node tests/live.test.cjs
 node tests/desktop.test.cjs
@@ -26,31 +27,38 @@ node tests/portable.test.cjs
 node tests/browser.test.cjs
 node tests/live-browser.test.cjs
 node tests/follow-browser.test.cjs
+node tests/supervisor.test.cjs
 ```
 
 - 测试运行在独立无界面实例中。`OFFICE_HTML` 可指定待验证的单文件成品。未设置时读取构建目录中的 HTML。
-- 可选的 `OFFICE_PREVIEW` 指向已创建的截图目录。`tests/browser.test.cjs` 会生成 `demo-1440.png`，截图展示虚构花店项目。其他实时测试截图可能显示短期配对编号，不能直接发布。
+- 可选的 `OFFICE_PREVIEW` 指向已创建的截图目录。`tests/browser.test.cjs` 会生成 `demo-1440.png`，截图展示虚构花店项目。`tests/supervisor.test.cjs` 会生成模拟主子会话截图 `supervisor-demo-1440.png`。其他实时测试截图可能显示短期配对编号，不能直接发布。
 - 测试使用临时目录、模拟会话和随机本机端口。不会尝试自动批准正在运行的个人面板。文件夹测试使用模拟目录句柄，不会弹出系统文件选择器。
 
-## Windows x64 贴边窗
+## Windows x64 桌面窗口
 
 需要 .NET Framework 4.8、Microsoft Edge WebView2 Runtime，以及有权使用的 `Microsoft.Web.WebView2.Core.dll`、`Microsoft.Web.WebView2.WinForms.dll` 和 x64 `WebView2Loader.dll`。不分发微软运行库或 DLL。验证版本见[验收记录](docs/验收记录.md)。
 
 ```powershell
 & .\dock\build.ps1
+& .\tests\window.test.ps1
 node tests/dock.test.cjs
+node tests/floating.test.cjs
 ```
 
-构建脚本默认从 Program Files 下的 Microsoft Office Power Query 组件目录读取引用。使用另一个可信本地目录时，请在当前 PowerShell 进程中执行以下命令。两次指定目录分别供构建和运行使用。
+构建脚本默认从 Program Files 下的 Microsoft Office Power Query 组件目录读取引用。使用另一个可信本地目录时，请在当前 PowerShell 进程中执行以下命令。构建和控件测试使用 `-ComponentRoot`，窗口运行时读取 `PIXEL_OFFICE_WEBVIEW2`。
 
 ```powershell
 $componentRoot = (Read-Host '请输入本机 WebView2 组件目录').Trim('"')
 $env:PIXEL_OFFICE_WEBVIEW2 = $componentRoot
 & .\dock\build.ps1 -ComponentRoot $componentRoot
+& .\tests\window.test.ps1 -ComponentRoot $componentRoot
 node tests/dock.test.cjs
+node tests/floating.test.cjs
 ```
 
 程序输出为 `dock/OfficeDock.exe`，不会自动部署。测试只打开隐藏的探测窗体，在工程目录下写入独立的 `dock-data` 缓存。建议用单独的工作副本。将 `OFFICE_TEST_COLD` 设为 `1` 可额外测试隐藏约 65 秒后释放网页和恢复配对。没有匹配组件时可只构建离线网页和浏览器版服务。
+
+`window.test.ps1` 在独立目录编译隐藏窗体测试。它检查实际按钮、布局、缩放、工作区变更与偏好读写。设置 `OFFICE_PREVIEW` 后，会用实际控件绘制方法导出顶栏和折叠按钮。`floating.test.cjs` 在匿名管道和模拟的本机端口上检查切换模式、收起、移动、缩放、重连与恢复。
 
 ## 打包
 
@@ -62,11 +70,11 @@ node tests/dock.test.cjs
 
 脚本在 `artifacts` 下生成 `PixelOffice.html`、带版本号的 Windows x64 ZIP 和 `SHA256SUMS.txt`。可以用 `-OutputDirectory` 指定新的输出目录。已有同名文件时脚本会退出，避免覆盖历史版本。
 
-打包使用逐项列出的文件。包含本机服务、网页、说明、虚构示例、第三方声明和可选的自编贴边窗。个人配置、授权页、浏览器缓存、Git 目录、测试输出、微软 DLL、日志与数据库不在清单内。每次发布前仍应复核源码和 ZIP 内容，并在全新解压目录内重测成品。
+打包使用逐项列出的文件。包含本机服务、网页、说明、虚构示例、第三方声明和可选的自编桌面窗口。个人配置、授权页、浏览器缓存、Git 目录、测试输出、微软 DLL、日志与数据库不在清单内。每次发布前仍应复核源码和 ZIP 内容，并在全新解压目录内重测成品。
 
 ## 工程目录
 
-- `src` 保存页面、样式、交互和日志解析逻辑。`assets/room.png` 是 1536 × 1024 背景，工位坐标位于 `src/seats.js`。
+- `src` 保存页面、样式、交互和日志解析逻辑。`assets/room.png` 是 1536 × 1024 背景，工位坐标位于 `src/seats.js`。`src/floors.js` 管理分层和键盘定位，`src/supervisor.js` 绘制主管桌。
 - `bridge` 负责账号筛选、本机接口、桌面状态读取、首次配置和 Windows 可选入口。
-- `dock` 保存贴边窗工程。`tests` 保存合成记录和回归测试。
+- `dock` 保存跟随与自由悬浮窗口工程。`tests` 保存合成记录和回归测试。
 - `docs` 保存本版测试范围、真实界面截图、实时连接说明和场景提示词。`examples` 保存可直接导入的演示 JSON。

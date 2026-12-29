@@ -10,10 +10,10 @@ using System.Drawing;
 using System.Diagnostics;
 using System.Text.RegularExpressions;
 
-[assembly: AssemblyTitle("像素办公室 · 右侧贴边窗")]
+[assembly: AssemblyTitle("像素办公室 · 跟随与悬浮窗口")]
 [assembly: AssemblyProduct("像素办公室")]
-[assembly: AssemblyVersion("0.3.2.0")]
-[assembly: AssemblyFileVersion("0.3.2.0")]
+[assembly: AssemblyVersion("0.6.0.0")]
+[assembly: AssemblyFileVersion("0.6.0.0")]
 
 namespace PixelOffice {
 internal static class Program {
@@ -149,6 +149,19 @@ internal static class Host {
         dpi=scale==0?1:scale/96.0;
         area=Rectangle.FromLTRB(r.left,r.top,r.right,r.bottom);
         return area.Width>=336*dpi&&area.Height>=260*dpi;
+    }
+    [DllImport("user32.dll")] static extern IntPtr MonitorFromPoint(Point pt,uint flags);
+    [DllImport("shcore.dll")] static extern int GetDpiForMonitor(IntPtr monitor,int kind,out uint x,out uint y);
+    public static int MonitorDpi(Rectangle work){
+        try {
+            var point=new Point(work.X+work.Width/2,work.Y+work.Height/2);
+            uint x,y;
+            if(GetDpiForMonitor(MonitorFromPoint(point,2),0,out x,out y)==0&&x>=48&&x<=960)return (int)x;
+        }catch(DllNotFoundException){}catch(EntryPointNotFoundException){}
+        return 96;
+    }
+    public static void Pin(IntPtr own,bool value){
+        SetWindowPos(own,new IntPtr(value?-1:-2),0,0,0,0,NO_FOCUS|0x0001|0x0002);
     }
     public static void Round(IntPtr own){
         int style=2;

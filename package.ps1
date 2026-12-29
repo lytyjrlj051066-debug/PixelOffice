@@ -29,6 +29,7 @@ $names = @(
     'bridge/configure.cjs','bridge/desktop.cjs','bridge/dock.cjs',
     'bridge/http.cjs','bridge/logs.cjs','bridge/start.vbs','src/reader.js',
     'docs/实时连接.md','docs/验收记录.md','docs/界面预览.png','dist/像素办公室.html',
+    'docs/跟随 Codex.png','docs/自由悬浮.png','docs/收起悬浮窗.png',
     'examples/office-demo.json'
 )
 $entries = [ordered]@{}

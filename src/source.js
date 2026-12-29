@@ -72,6 +72,8 @@ function disconnect(){
 function begin(source){
  if(document.body.classList.contains('wide'))wide(false);
  closeModal();stopFeed();feed=source;
+ // Generic task snapshots need not represent a Codex conversation.
+ feed.codexLogs=!!source.dir||!!source.files?.every(f=>/\.jsonl$/i.test(f.name));
  const key=cycle;
  const url=URL.createObjectURL(new Blob([$('parser').textContent],{type:'text/javascript'}));
  try{
@@ -80,7 +82,7 @@ function begin(source){
    if(key!==cycle||!feed)return;
    const {list,failed,excluded,limited}=e.data;
    const first=!feed.read;
-   const hash=JSON.stringify(list.map(t=>[t.id,t.kind,t.title,t.name,t.turn,t.step,t.at,t.progress.at(-1)?.msg,t.history.length,t.reply]));
+   const hash=JSON.stringify(list.map(t=>[t.id,t.sub,t.parent,t.kind,t.title,t.name,t.turn,t.step,t.at,t.progress.at(-1)?.msg,t.history.length,t.reply]));
    const changed=first||hash!==feed.hash;
    feed.hash=hash;
    feed.read=true;

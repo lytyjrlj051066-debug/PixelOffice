@@ -44,6 +44,22 @@ const t=require('./fixture.cjs')(),d=require('./routes.cjs')(t);
    assert(top<=height-20,'progress '+width+'x'+height+' top '+top);
    assert(room>=280,'small room');
   }
+  for(const [width,height] of [[324,262],[373,430],[484,310],[812,420],[900,320],[1368,470]]){
+   await page.setViewportSize({width,height});
+   const report=await page.evaluate(()=>{
+    const root=document.scrollingElement;
+    const content=document.querySelector('.flow .excerpt');
+    content.scrollIntoView({block:'center',behavior:'instant'});
+    const b=content.getBoundingClientRect();
+    return {x:root.scrollWidth-innerWidth,visible:b.top<innerHeight&&b.bottom>0};
+   });
+   assert(report.x<2,'floating horizontal overflow '+width+'x'+height+': '+report.x);
+   assert(report.visible,'cannot scroll to current task at '+width+'x'+height);
+   await page.evaluate(()=>window.scrollTo(0,0));
+   if(width===324||width===900)await shot('float-content-'+width+'-'+height);
+  }
+  await page.setViewportSize({width:494,height:900});
+  console.log('PASS · six short floating sizes, narrowest 324x262, current task reachable');
   const latency=await next();
   await page.locator('.openLog').click();
   d.route('/new');await check('等待本地聊天');

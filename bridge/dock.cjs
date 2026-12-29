@@ -20,6 +20,7 @@ class Dock{
   this.lastPoll=0;this.lastMatch='none';this.errors=0;this.lastError='';this.activations=0;
   this.takeovers=0;this.transitions=[];
   this.exposure=null;this.exposureAt=0;this.repositions=0;
+  this.windowMode='follow';this.pinned=false;this.settingsOk=true;
  }
  present(){this.presentAt=Date.now()}
  sync(focus){
@@ -29,6 +30,7 @@ class Dock{
  status(){
   const current=this.active&&this.online&&['expanded','collapsed'].includes(this.state)&&Date.now()-this.exposureAt<3000;
   return {state:this.state,web:this.web,active:this.active,online:this.online,
+    windowMode:this.windowMode,pinned:this.pinned,settingsOk:this.settingsOk,
     exposure:current?this.exposure:null,repositions:this.repositions,
     switches:this.switches,activations:this.activations,nativeViews:this.takeovers,lastModes:this.transitions.slice(-8),
     receiving:Date.now()-this.lastPoll<5500,selection:this.lastMatch,errors:this.errors,notice:this.lastError,
@@ -36,6 +38,7 @@ class Dock{
  }
  start(){
   if(this.proc||!fs.existsSync(this.exe)||process.platform!=='win32')return;
+  this.windowMode='follow';this.pinned=false;this.settingsOk=true;
   this.stopped=false;this.online=false;this.active=false;this.web='cold';this.state='starting';this.mode=null;
   const p=this.proc=spawn(this.exe,this.args,{windowsHide:true,stdio:['pipe','pipe','ignore'],cwd:path.dirname(this.exe)});
   const end=()=>{
@@ -56,7 +59,13 @@ class Dock{
   if(this.proc?.stdin.writable&&this.proc.stdin.writableLength<32768)this.proc.stdin.write(line+'\n');
  }
  receive(line){
-  if(/^seen [0-7] [01] [01] [0-9]{1,6} [0-9]{1,6}$/.test(line)){
+  if(/^window (follow|floating) [01] [01]$/.test(line)){
+   const [,kind,pin,ok]=line.split(' ');
+   const changed=kind!==this.windowMode;
+   this.windowMode=kind;this.pinned=pin==='1';this.settingsOk=ok==='1';
+   if(changed&&this.active)this.update(true);
+  }
+  else if(/^seen [0-7] [01] [01] [0-9]{1,6} [0-9]{1,6}$/.test(line)){
    const [,points,top,focused,width,height]=line.split(' ').map(Number);
    this.exposure={points,outOf:7,topmost:!!top,hostOrDockInFront:!!focused,width,height};this.exposureAt=Date.now();
   }
@@ -79,7 +88,7 @@ class Dock{
    if(changed&&this.lastKey)this.switches++;
    this.enteredAt=now;this.lastKey=key;this.wasNative=r.native;
   }
-  const mode=modeFor(r,now,this.presentAt,this.enteredAt);
+  const mode=this.windowMode==='floating'?'full':modeFor(r,now,this.presentAt,this.enteredAt);
   if(changed||this.mode!==mode||force){
    if(mode==='native')this.takeovers++;
    this.transitions.push(mode);if(this.transitions.length>8)this.transitions.shift();

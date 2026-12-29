@@ -5,7 +5,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {Library}=require('./logs.cjs');
 const HOST='127.0.0.1', PORT=17641;
-const marker='pixel-office-live/0.3.2';
+const marker='pixel-office-live/0.6.0';
 const PANEL_TTL=15*60*1000;
 const codeFormat=/^[A-F0-9]{4}-[A-F0-9]{4}-[A-F0-9]{4}$/;
 const panelActions=new Set(['/bridge/panel/request','/bridge/panel/check','/bridge/panel/cancel']);

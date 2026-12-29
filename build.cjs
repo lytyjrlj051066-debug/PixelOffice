@@ -21,7 +21,7 @@ const embedded = {
   ICO: encodeURIComponent(favicon),
   PARSER: read('src/reader.js'),
   ART: read('src/art.js'),
-  APP: compileParts(['seats.js', 'app.js', 'controls.js']),
+  APP: compileParts(['floors.js', 'supervisor.js', 'seats.js', 'app.js', 'controls.js']),
   SOURCE: compileParts(['source.js','panel.js','live.js']),
   PROMPT: literalText(read('docs/场景提示词.txt')),
   LICENSE: literalText(read('THIRD_PARTY_NOTICES.txt')),

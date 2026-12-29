@@ -5,6 +5,7 @@ const prefKey='pixelRoom:preferences:1';
 let prefs={motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,bubbles:true,children:false,sound:false};
 try{const past=JSON.parse(localStorage.getItem(prefKey));for(let key in prefs)if(typeof past?.[key]==='boolean')prefs[key]=past[key]}catch{}
 let groupId='',raw=[],mapping=[],deliveries=[],selected=0,tab='office',newItems=new Set(),activeDialog='',noticeTimer=0,ctx,detailKey='';
+let currentFloor=0,officePlan=planDesks([],isSupervisor,()=>'',!prefs.children);
 const shortID=t=>(t.sub?'子会话 ':'会话 ')+t.id.slice(-6);
 const snippet=t=>t.sub&&!t.title&&feed?.live?(t.progress.find(x=>x.msg&&x.msg!==t.reply)?.msg||'').replace(/\s+/g,' ').slice(0,155):'';
 const taskName=t=>t.title||snippet(t)||t.name||shortID(t);
@@ -41,8 +42,12 @@ function actionHint(t){
  return '<span class="activity" title="最近一项公开操作类别">'+esc(t.step)+'</span>'
 }
 function detail(){
- const t=mapping[selected];$('locate').textContent=seatName(selected);$('locate').setAttribute('aria-label','定位工位 '+seatName(selected));
- const k=JSON.stringify([t?.id,t?.kind,t?.at,t?.progress?.length,t?.progress?.at(-1)?.msg,t?.title,t?.step,!!feed,prefs.children,raw.length]);
+ const t=mapping[selected],main=officePlan.seats[selected]?.slot===-1;
+ $('stationTitle').classList.toggle('supervisorTitle',main);
+ $('stationTitle').querySelector('span').textContent=main?'主管工位':'工位详情';
+ $('locate').textContent=seatName(selected);
+ $('locate').setAttribute('aria-label',(main?'定位主管工位 ':'定位工位 ')+seatName(selected));
+ const k=JSON.stringify([main,t?.id,t?.kind,t?.at,t?.progress?.length,t?.progress?.at(-1)?.msg,t?.title,t?.step,!!feed,prefs.children,raw.length]);
  if(detailKey===k)return;detailKey=k;
  if(!t){
   let title='工位空闲',desc='接入本地会话后，点击工位<br>查看任务和进展。',link='如何接入',act='help';
@@ -86,6 +91,7 @@ function focusGroup(id){
 $('unfocusGroup').onclick=()=>focusGroup('');
 function put(list,reset=false){
  const old=reset?new Map():new Map(mapping.map(t=>[t.id,t])),prev=reset?null:mapping[selected]?.id;
+ const former=officePlan.seats[selected],page=reset?0:currentFloor;
  if(reset){selected=0;newItems.clear();resetZoom();detailKey=''}
  raw=list;
  const byId=new Map(raw.map(t=>[t.id,t]));
@@ -95,8 +101,14 @@ function put(list,reset=false){
  const order=new Map(mapping.map((t,i)=>[t.id,i]));
  if(!reset)pool.sort((a,b)=>(order.get(a.id)??Infinity)-(order.get(b.id)??Infinity));
  mapping=pool;
+ const reserve=!prefs.children&&(!feed||feed.live||feed.codexLogs);
+ officePlan=planDesks(pool,isSupervisor,t=>rootFor(t,byId),reserve);
+ currentFloor=Math.min(page,officePlan.floors.length-1);
+ const floor=officePlan.floors[currentFloor];
  const kept=prev?mapping.findIndex(t=>t.id===prev):-1;
- selected=kept>=0?kept:Math.min(selected,Math.max(0,Math.ceil(mapping.length/4)*4-1));
+ const first=(floor.boss!==null&&mapping[floor.boss])?floor.boss:floor.desks[0];
+ selected=kept>=0?kept:(!reset&&!prev&&former?.slot>=0?floor.desks[former.slot]:first);
+ currentFloor=deskFloor(officePlan,selected,currentFloor);
  const changes=new Map();let fresh=0;
  for(const t of pool){
   const o=old.get(t.id);
@@ -123,7 +135,7 @@ function rows(){
  let data=replies?deliveries:mapping.map((t,idx)=>({idx,at:t.at,title:taskName(t)})).sort((a,b)=>b.at-a.at);
  data=data.filter(r=>{
   const t=mapping[r.idx];
-  return (!k||k===t.kind)&&(!q||[r.title,t.name,t.id,seatName(r.idx),t.project,r.reply].join(' ').toLowerCase().includes(q));
+  return (!k||k===t.kind)&&(!q||[r.title,t.name,t.id,seatName(r.idx),isSupervisor(t)?'主管工位':'',t.project,r.reply].join(' ').toLowerCase().includes(q));
  });
  $('listTitle').innerHTML='<i>'+ico(replies?'tray':'list')+'</i>'+(replies?'交付记录':'任务列表')+'<small>'+data.length+'</small>'+(groupId?'<button class="groupChip" data-action="ungroup">仅本组'+ico('x')+'</button>':'');
  if(!data.length){
@@ -150,15 +162,22 @@ function view(next,k=''){
  rows();window.scrollTo(0,0)
 }
 function select(i,fromMap=false){
- if(i<0||i>=Math.max(4,Math.ceil(mapping.length/4)*4))return;
+ if(!Number.isInteger(i)||!officePlan.seats[i])return;
+ currentFloor=deskFloor(officePlan,i,currentFloor);
  selected=i;fillSeats();detail();
  if(fromMap&&(document.body.classList.contains('wide')||innerWidth<850)){
-  if(mapping[i])logInfo(i);else showModal('vacant',seatName(i)+' · 工位详情',$('detail').innerHTML);
+  if(mapping[i])logInfo(i);else showModal('vacant',seatName(i)+(officePlan.seats[i].slot===-1?' · 主管工位':' · 工位详情'),$('detail').innerHTML);
  }
 }
 $('find').oninput=rows;$('filter').onchange=rows;
-$('prev').onclick=()=>{resetZoom();select(Math.floor(selected/4)*4-4)};
-$('next').onclick=()=>{resetZoom();select(Math.floor(selected/4)*4+4)};
+function turnFloor(step){
+ const row=officePlan.floors[currentFloor+step];
+ if(!row)return;
+ resetZoom();currentFloor+=step;
+ select(row.desks[0]);
+}
+$('prev').onclick=()=>turnFloor(-1);
+$('next').onclick=()=>turnFloor(1);
 $('alltasks').onclick=()=>view('tasks',$('alltasks').dataset.mode);
 function showModal(type,title,html){
  activeDialog=type;$('dialogTitle').textContent=title;$('body').innerHTML=html;$('body').scrollTop=0;
@@ -175,10 +194,11 @@ function logInfo(idx,first=true){
  const root=rootFor(t,byId),inTree=raw.some(r=>r.id!==t.id&&rootFor(r,byId)===root);
  const scope=groupId?'<button class="outline" data-action="ungroup">退出本组</button>':inTree?'<button class="outline" data-group="'+esc(root)+'">只看本组</button>':'';
  const html='<div class="pair"><strong>'+esc(t.name||shortID(t))+'</strong>'+tag(t)+'</div><div class="meta">'+(t.sub?'子会话':'主会话')+(t.project?'　'+esc(t.project):'')+'　'+fmt(t.at)+actionHint(t)+'</div><h3>'+activityTitle(t)+'</h3><p class="paper">'+esc(displayTask(t))+'</p>'+(t.kind==='unknown'||t.step&&t.kind==='stop'?'<p class="warn">'+esc(t.step||'当前状态待核实')+'</p>':'')+'<h3>工作进展</h3><div class="progress">'+[...t.progress].reverse().map(x=>'<div><time>'+fmt(x.at)+'</time><p>'+esc(x.msg)+'</p></div>').join('')+(!t.progress.length?'<p>'+esc(t.reply||t.step||'暂无公开进展。')+'</p>':'')+'</div><div class="actionRow">'+scope+'<button class="outline" data-show="'+idx+'">'+ico('pin')+'定位工位</button></div>';
- if(first){showModal('log',seatName(idx)+' · 会话详情',html);$('body').dataset.id=t.id}
- else if($('body').innerHTML!==html){
+ const heading=seatName(idx)+(isSupervisor(t)?' · 主管工位':' · 会话详情');
+ if(first){showModal('log',heading,html);$('body').dataset.id=t.id}
+ else if($('body').innerHTML!==html||$('dialogTitle').textContent!==heading){
   const top=$('body').scrollTop;$('body').innerHTML=html;$('body').scrollTop=top;
-  $('dialogTitle').textContent=seatName(idx)+' · 会话详情'
+  $('dialogTitle').textContent=heading
  }
 }
 function delivery(key){
