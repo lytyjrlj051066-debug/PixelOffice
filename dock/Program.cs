@@ -12,8 +12,8 @@ using System.Text.RegularExpressions;
 
 [assembly: AssemblyTitle("像素办公室 · 跟随与悬浮窗口")]
 [assembly: AssemblyProduct("像素办公室")]
-[assembly: AssemblyVersion("0.6.0.0")]
-[assembly: AssemblyFileVersion("0.6.0.0")]
+[assembly: AssemblyVersion("0.7.0.0")]
+[assembly: AssemblyFileVersion("0.7.0.0")]
 
 namespace PixelOffice {
 internal static class Program {

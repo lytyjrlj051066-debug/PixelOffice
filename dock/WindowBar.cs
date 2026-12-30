@@ -6,7 +6,9 @@ using System.Windows.Forms;
 namespace PixelOffice {
 internal sealed class BarButton:Button {
     bool hot,down,selected;
-    public bool CompactTab;
+    public bool Orb, Blink;
+    public string TaskKind="unknown";
+    public int Agents=-1;
     public bool Selected{
         get{return selected;}
         set{if(value!=selected){selected=value;Invalidate();}}
@@ -29,12 +31,17 @@ internal sealed class BarButton:Button {
         int w=Width,h=Height;
         if(w<3||h<3)return;
         Graphics g=e.Graphics;
-        g.Clear(BackColor);
         bool focus=Focused&&ShowFocusCues;
+        if(Orb){
+            g.Clear(Color.FromArgb(8,21,42));
+            AgentOrb.Paint(g,ClientSize,TaskKind,Agents,Blink,focus||down);
+            return;
+        }
+        g.Clear(BackColor);
         Color accent=Color.FromArgb(125,241,211);
-        Color ink=selected||CompactTab?accent:(hot?Color.White:ForeColor);
+        Color ink=selected?accent:(hot?Color.White:ForeColor);
         float unit=Font.Unit==GraphicsUnit.Pixel?Math.Max(1F,Font.Size/12.5F):1F;
-        if(selected||hot||focus||down||CompactTab){
+        if(selected||hot||focus||down){
             float d=Math.Min(Math.Min(w-2,h-2),10*unit);
             g.SmoothingMode=SmoothingMode.AntiAlias;
             using(var path=new GraphicsPath()){
@@ -42,9 +49,9 @@ internal sealed class BarButton:Button {
                 path.AddArc(w-2-d,1,d,d,270,90);
                 path.AddArc(w-2-d,h-2-d,d,d,0,90);
                 path.AddArc(1,h-2-d,d,d,90,90);path.CloseFigure();
-                Color fill=down?Color.FromArgb(49,90,102):selected||CompactTab?Color.FromArgb(25,66,76):Color.FromArgb(35,62,88);
+                Color fill=down?Color.FromArgb(49,90,102):selected?Color.FromArgb(25,66,76):Color.FromArgb(35,62,88);
                 using(var brush=new SolidBrush(fill))g.FillPath(brush,path);
-                if(selected||focus||CompactTab){
+                if(selected||focus){
                     using(var pen=new Pen(focus?Color.White:Color.FromArgb(53,137,131),unit))g.DrawPath(pen,path);
                 }
             }
@@ -55,10 +62,6 @@ internal sealed class BarButton:Button {
                   TextFormatFlags.HorizontalCenter|TextFormatFlags.PreserveGraphicsClipping;
         if(!vertical)flags|=TextFormatFlags.SingleLine;
         Rectangle place=ClientRectangle;
-        if(CompactTab){
-            Grip(g,(int)Math.Round(14*unit),h/2,unit,Color.FromArgb(98,184,176));
-            place.X+=(int)Math.Round(14*unit);place.Width-=place.X;
-        }
         if(vertical){
             var parts=Text.Split('\n');
             int step=Math.Min(h/parts.Length,(int)Math.Round(20*unit));
@@ -78,7 +81,7 @@ internal sealed partial class DockForm {
     readonly BarButton fold=new BarButton(),resize=new BarButton(),open=new BarButton();
     readonly ToolTip tips=new ToolTip {InitialDelay=430,ReshowDelay=150,AutoPopDelay=5200,ShowAlways=true};
     readonly Panel grip=new Panel();
-    int Edge {get{return Math.Max(1,(int)Math.Round((floating?(manualFold?2:6):1)*scale));}}
+    int Edge {get{return floating&&manualFold?0:Math.Max(1,(int)Math.Round((floating?6:1)*scale));}}
     int Px(int value){return (int)Math.Round(value*scale);}
     void AddAction(BarButton b,string text,string desc,int order){
         b.Text=text;b.BackColor=panel;b.ForeColor=Color.FromArgb(213,228,248);
@@ -132,9 +135,9 @@ internal sealed partial class DockForm {
         tips.SetToolTip(pinButton,prefs.pinned?"取消置顶，可从任务栏找回窗口":"让办公室保持在其他窗口上方");
         strip.Cursor=grip.Cursor=floating?Cursors.SizeAll:Cursors.Default;
         grip.Visible=floating;
-        open.CompactTab=floating;
-        open.Text=floating?"办公室  ›":"办\n公\n室";
-        tips.SetToolTip(open,floating?"点击展开，也可以拖动这个小窗":"展开像素办公室");
+        open.Text=floating?"":"办\n公\n室";
+        if(!floating)ResetBall();
+        SetBallHint();
         open.Invalidate();grip.Invalidate();
     }
     void LayoutChildren(bool folded){
@@ -149,6 +152,8 @@ internal sealed partial class DockForm {
         }
         SuspendLayout();strip.SuspendLayout();
         int inside=Math.Max(1,w-2*edge);
+        open.Orb=floating&&folded;
+        UpdateBallRegion();
         open.Visible=folded;open.Bounds=new Rectangle(edge,edge,inside,Math.Max(1,h-2*edge));
         strip.Bounds=new Rectangle(edge,edge,inside,bar);
         int margin=Px(4),gap=Px(2),f=Px(90),second=Px(76),last=Px(49),action=Px(61);
@@ -167,7 +172,7 @@ internal sealed partial class DockForm {
     }
     protected override void OnPaint(PaintEventArgs e){
         base.OnPaint(e);
-        if(ClientSize.Width<2||ClientSize.Height<2)return;
+        if((floating&&manualFold)||ClientSize.Width<2||ClientSize.Height<2)return;
         int w=ClientSize.Width-1,h=ClientSize.Height-1;
         using(var edge=new Pen(Color.FromArgb(49,77,103)))e.Graphics.DrawRectangle(edge,0,0,w,h);
         if(!floating||manualFold)return;

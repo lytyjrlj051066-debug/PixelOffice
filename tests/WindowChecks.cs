@@ -60,7 +60,7 @@ internal static class WindowChecks {
         }
         var tab=new WindowSettings();
         tab.Remember(new Rectangle(-110,842,900,700),secondary,96);
-        Assert(FloatingGeometry.RestoreTab(tab,new Rectangle(0,0,1440,920),120)==new Rectangle(1302,872,138,48),"bottom right folded anchor after DPI change");
+        Assert(FloatingGeometry.RestoreTab(tab,new Rectangle(0,0,1440,920),120)==new Rectangle(1365,845,75,75),"bottom right folded anchor after DPI change");
         Console.WriteLine("PASS geometry: 1260 move/resize cases, four corners, secondary/removed screen and DPI changes");
         File.WriteAllText(file,"{}");
         Assert(!WindowSettings.Read(file,out ok).floating&&!ok,"missing required settings");
@@ -107,7 +107,8 @@ internal sealed partial class DockForm {
         ClickButton(open);Expect(!manualFold&&Width==496,"follow reopen");
         ClickButton(floatButton);Expect(ShowInTaskbar&&floating&&floatButton.Selected&&!followButton.Selected&&pinButton.Selected,"floating selection");
         ClickButton(pinButton);Expect(!prefs.pinned&&!pinButton.Selected&&pinButton.Text=="置顶","pin");
-        ClickButton(fold);Expect(manualFold&&Width==110&&Height==38,"floating fold");
+        ClickButton(fold);Expect(manualFold&&Width==60&&Height==60&&open.Bounds==ClientRectangle,"floating fold");
+        CheckOrb(preview);
         Point start=Bounds.Location;
         BeginDrag(start,DragEdge.Move,open);
         MoveDrag(new Point(start.X-60,start.Y+64));
@@ -115,7 +116,7 @@ internal sealed partial class DockForm {
         Expect(manualFold&&Bounds.X==start.X-60&&Bounds.Y==start.Y+64,"release after drag must not expand");
         EndDrag();Application.DoEvents();
         BeginDrag(Bounds.Location,DragEdge.Move,open);ClickButton(open);
-        Expect(!manualFold&&moving==DragEdge.None&&Width==496,"a normal click must expand");
+        Expect(!manualFold&&moving==DragEdge.None&&Width==496&&Region==null&&!open.Orb,"a normal click must expand and restore the rectangular window");
         ClickButton(followButton);Expect(!ShowInTaskbar&&!floating&&large&&Width==496,"retained follow width");
         ClickButton(resize);Expect(!large&&Width==404,"restore normal width");
         for(int i=0;i<2;i++){
@@ -142,11 +143,52 @@ internal sealed partial class DockForm {
                 if(preview!=null)PaintBar(Path.Combine(preview,"unpinned.png"),false);
             }
             ClickButton(fold);
+            if(floating)UpdateBall("work",3);
             if(preview!=null)PaintBar(Path.Combine(preview,floating?"floating-tab.png":"follow-tab.png"),true);
             if(!floating)ClickButton(open);
         }
         Expect(!Visible,"background checks cannot show windows");
         Console.WriteLine("PASS actual buttons: follow, width, switch, pin, collapse, tab drag, expand, 112 layouts");
+    }
+    void CheckOrb(string preview){
+        Expect(open.Orb&&Region!=null&&Region.IsVisible(30,30)&&Region.IsVisible(12,49)&&Region.IsVisible(50,49),"native click target");
+        Expect(!Region.IsVisible(1,1)&&!Region.IsVisible(58,2)&&!Region.IsVisible(59,59),"desktop corners");
+        Receive("layout full 17");
+        Receive("orb 17 work 3");
+        Expect(open.Agents==3&&open.TaskKind=="work"&&open.AccessibleName.Contains("3 个")&&tips.GetToolTip(open).Contains("不含主管"),"orb accessibility");
+        Receive("orb 16 work 11");Receive("orb 17 work -3");Receive("orb 17 work 1234567");Receive("orb 17 bogus 2");
+        Expect(open.Agents==3&&open.TaskKind=="work","invalid or stale pipe input");
+        TickBall(lastBall.AddSeconds(9));
+        Expect(open.Agents<0&&open.TaskKind=="unknown"&&AgentOrb.Label(open.Agents)=="–","stale data clears to dash");
+        Receive("orb 17 wait 4");Receive("layout full 18");
+        Expect(open.Agents<0&&manualFold,"no old total after switching");
+        Receive("orb 17 work 18");
+        Expect(open.Agents<0,"late reply ignored");
+        Receive("orb 18 wait 0");
+        Expect(open.Agents==0&&open.TaskKind=="wait","real zero");
+        Receive("orb 18 done 125");
+        Expect(AgentOrb.Label(open.Agents)=="99+"&&tips.GetToolTip(open).Contains("125 个"),"wide counts");
+        foreach(int dpi in new[]{96,120,144,168,192,240,288}){
+            int side=FloatingGeometry.Px(AgentOrb.Side,dpi);
+            var size=new Size(side,side);
+            foreach(var kind in new[]{"work","wait","done","stop","idle","unknown"}){
+                foreach(int n in new[]{-1,0,3,10,99,125}){
+                    using(var mask=AgentOrb.Outline(size,n))
+                    using(var image=new Bitmap(side,side))
+                    using(var g=Graphics.FromImage(image)){
+                        g.Clear(Color.Transparent);AgentOrb.Paint(g,size,kind,n,false,false);
+                        Expect(!mask.IsVisible(0,0)&&!mask.IsVisible(side-1,0)&&mask.IsVisible(side/2,side/2),"scaled silhouette");
+                        Expect(image.GetPixel(0,0).A==0&&image.GetPixel(side/2,side/2).A>225,"transparent corners and opaque face");
+                        Color gold=image.GetPixel(side*4/60,side*49/60);
+                        Expect(gold.R>220&&gold.G>150&&gold.B<170,"yellow plate at all scales and counts");
+                        if(preview!=null&&((dpi==144&&(kind=="work"||n==3))||(kind=="work"&&n==3&&dpi!=144)))
+                            image.Save(Path.Combine(preview,"orb-"+kind+"-"+n+"-"+dpi+".png"),ImageFormat.Png);
+                    }
+                }
+            }
+        }
+        Receive("orb 18 work 3");
+        Console.WriteLine("PASS orb: pipe fencing, expiry, accessibility, gold, 252 scaled native renderings and silhouette");
     }
     void DrawControlBitmap(Bitmap target,Control child,int x,int y){
         using(var image=new Bitmap(child.Width,child.Height))
@@ -165,7 +207,13 @@ internal sealed partial class DockForm {
                 g.Clear(BackColor);
                 using(var e=new PaintEventArgs(g,new Rectangle(0,0,Width,height)))OnPaint(e);
             }
-            if(folded)DrawControlBitmap(image,open,open.Left,open.Top);
+            if(folded&&floating){
+                using(var g=Graphics.FromImage(image)){
+                    g.Clear(Color.Transparent);
+                    AgentOrb.Paint(g,ClientSize,open.TaskKind,open.Agents,false,false);
+                }
+            }
+            else if(folded)DrawControlBitmap(image,open,open.Left,open.Top);
             else{
                 DrawControlBitmap(image,strip,strip.Left,strip.Top);
                 foreach(var b in new Control[]{followButton,floatButton,floating?pinButton:resize,fold,grip})

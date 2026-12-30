@@ -7,7 +7,7 @@ $csc=Join-Path $env:SystemRoot 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 $core=Join-Path $ComponentRoot 'Microsoft.Web.WebView2.Core.dll'
 $forms=Join-Path $ComponentRoot 'Microsoft.Web.WebView2.WinForms.dll'
 $path=Join-Path (Split-Path -Parent $PSScriptRoot) 'dock'
-$files=@('Program.cs','DockForm.cs','WindowBar.cs','WindowSettings.cs','FloatingWindow.cs') | ForEach-Object {Join-Path $path $_}
+$files=@('Program.cs','DockForm.cs','WindowBar.cs','AgentOrb.cs','WindowSettings.cs','FloatingWindow.cs') | ForEach-Object {Join-Path $path $_}
 $tmp=Join-Path ([IO.Path]::GetTempPath()) ('pixel-office-ui-'+[Guid]::NewGuid().ToString('N'))
 [void][IO.Directory]::CreateDirectory($tmp)
 $out=Join-Path $tmp 'WindowChecks.exe'

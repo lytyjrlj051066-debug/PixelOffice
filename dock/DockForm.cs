@@ -42,6 +42,7 @@ internal sealed partial class DockForm : Form {
     }
     void State(string name){
         if(state==name)return;
+        if(state=="collapsed"||name=="collapsed")ResetBall();
         state=name;Program.Send("state "+name);
         if(name=="expanded")lastPulse=DateTime.UtcNow;
         Post(name=="expanded"?"wake":"pause");
@@ -84,10 +85,12 @@ internal sealed partial class DockForm : Form {
         if(Regex.IsMatch(line,@"^ticket \d{13}\.[0-9a-f]{32}\.[0-9a-f]{64}$")){
             Post(line);return;
         }
+        if(line.StartsWith("orb ",StringComparison.Ordinal)){ReadBall(line);return;}
         if(ProbeInput(line))return;
         if(!Regex.IsMatch(line,@"^layout (full|native) \d{1,10}$"))return;
         string[] s=line.Split(' ');
         bool changed=generation!=s[2];
+        if(changed&&floating&&manualFold)ResetBall();
         if(changed&&!floating)manualFold=false;
         if(changed&&!manualFold&&page!=null&&initialized&&(floating||s[1]!="native"))Post("sync");
         generation=s[2];mode=s[1];RefreshFrame(true);

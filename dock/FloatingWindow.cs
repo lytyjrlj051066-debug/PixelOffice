@@ -208,6 +208,7 @@ internal sealed partial class DockForm {
             Program.Send("seen "+Host.ExposedPoints(Handle,freeWork)+" "+(Host.Topmost(Handle)?1:0)+" "+
                 (Host.GetForegroundWindow()==Handle?1:0)+" "+actual.Width+" "+actual.Height);
         }
+        TickBall(DateTime.UtcNow);
         KeepPage(manualFold);
     }
     protected override void WndProc(ref Message msg){
@@ -225,6 +226,9 @@ internal sealed partial class DockForm {
             case "test-fold":SetFold(true);return true;
             case "test-expand":SetFold(false);return true;
             case "test-width":if(!floating){large=!large;RefreshFrame(true);SaveWindow();}return true;
+            case "test-orb":
+                Program.Send("orb-view "+open.TaskKind+" "+open.Agents+" "+(open.Orb&&Region!=null?"1":"0"));
+                return true;
             case "test-bounds":
                 Program.Send("bounds "+Bounds.X+" "+Bounds.Y+" "+Bounds.Width+" "+Bounds.Height+" "+(floating?"floating":"follow")+" "+(prefs.pinned?"1":"0"));
                 return true;

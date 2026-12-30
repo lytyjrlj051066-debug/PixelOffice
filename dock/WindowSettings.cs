@@ -86,8 +86,8 @@ internal static class FloatingGeometry {
             work.Y+(int)Math.Round((pref.y-pref.workTop)*ratio),0,0),work,dpi);
     }
     public static Rectangle Compact(Rectangle expanded,Rectangle work,int dpi){
-        var w=Math.Min(work.Width,Px(110,dpi));var h=Math.Min(work.Height,Px(38,dpi));
-        return new Rectangle(Bound(expanded.X,work.Left,work.Right-w),Bound(expanded.Y,work.Top,work.Bottom-h),w,h);
+        int side=Math.Min(Math.Min(work.Width,work.Height),Px(AgentOrb.Side,dpi));
+        return new Rectangle(Bound(expanded.X,work.Left,work.Right-side),Bound(expanded.Y,work.Top,work.Bottom-side),side,side);
     }
     public static DragEdge Hit(Point p,Size size,int dpi){
         int edge=Px(6,dpi),corner=Px(15,dpi);

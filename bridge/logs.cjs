@@ -145,9 +145,11 @@ function redact(str,n) {
   return text.length>n?text.slice(0,n-1)+'…':text;
 }
 const safeTime=t=>Number.isFinite(t)?t:0;
+const staleWork=(q,now)=>q.kind==='work'&&now-q.at>900000;
+const unknownOrb=()=>({kind:'unknown',count:null});
 function safeView(q, short, now) {
   const id=short(q.id);
-  const stale=q.kind==='work'&&now-q.at>900000;
+  const stale=staleWork(q,now);
   const step=stale?'超过 15 分钟没有新活动':q.step;
   const last=q.history.slice(-16);
   return {id,parent:q.parent?short(q.parent):'',name:redact(q.name,70)||(!q.sub?'Codex':''),
@@ -157,6 +159,21 @@ function safeView(q, short, now) {
     progress:q.progress.slice(-20).map(x=>({at:safeTime(x.at),msg:redact(x.msg,1400)})),
     reply:redact(q.reply,3200),history:last.map(x=>({id,key:short(x.key),at:safeTime(x.at),
       title:redact(x.title,420),reply:redact(x.reply,3200)}))};
+}
+
+// Unlike the full desk view, this path never constructs a list of messages.
+// Reuse a warm reader, or retain only the parser cursor, state and partial line
+// for a cold reader. Completed, unchanged logs do not need to be opened again.
+async function compactKind(entry,now) {
+  if(!entry.orb||entry.orb.offset!==entry.size||entry.orb.mtime!==entry.mtime) {
+    const cursor=entry.read?entry:{...entry,read:entry.orb||null};
+    const q=await follow(cursor);
+    if(!q)throw Error('Session changed during read');
+    const {kind,at,active,turn,created,sub,id}=q;
+    entry.orb={...cursor.read,q:{kind,at,active,turn,created,sub,id,progress:[],history:[]}};
+  }
+  const q=entry.orb.q;
+  return staleWork(q,now)?'unknown':q.kind;
 }
 
 class Library {
@@ -180,10 +197,17 @@ class Library {
   release() {
     this.watcher?.close();this.watcher=null;this.dirty=true;
     this.index.clear();this.changed?.clear();this.groups=null;this.next=null;
+    this.detailAt=null;
     clearTimeout(this.idle);
   }
-  async scan(focusId='') {
+  async scan(focusId='',orbOnly=false) {
     const now=this.now();
+    // A visible badge keeps the index and its own compact byte offsets alive.
+    // It must not also keep old titles, history, or other group readers alive.
+    if(orbOnly&&this.detailAt!=null&&now-this.detailAt>=45000){
+      this.groups=null;this.next=null;this.detailAt=null;
+      for(const item of this.index.values())item.read=null;
+    }
     if(!this.changed)this.changed=new Set();
     this.watch();
     const all=this.dirty||!this.watcher||now-this.scanAt>12000;
@@ -195,7 +219,7 @@ class Library {
       const keep=new Set(paths);
       for(const file of this.index.keys()) if(!keep.has(file)) this.index.delete(file);
     }else{
-      for(const [file,e] of this.index)if(e.read)paths.push(file);
+      for(const [file,e] of this.index)if(e.read||e.orb)paths.push(file);
     }
     let n=0;
     for(const file of new Set(paths)){
@@ -233,11 +257,27 @@ class Library {
       tree.last=Math.max(tree.last,entry.last);
       tree.entries.push(entry);
     }
-    const latest=[...trees.values()].sort((a,b)=>b.last-a.last);
-    const chosen=latest.filter((tree,i)=>i===0||i<6&&now-tree.last<2*DAY||now-tree.last<900000).slice(0,24);
     let focus=byId.get(focusId);
     for(let depth=0;focus?.parent&&depth<16;depth++)focus=byId.get(focus.parent);
     const focused=trees.get(focus?.id);
+    if(orbOnly){
+      // The normal 40-row limit controls the UI payload, not the number of
+      // agents. Tree entries are unique by ID, including nested descendants.
+      const keep=new Set(focused?.entries);
+      for(const entry of byId.values())if(!keep.has(entry))entry.orb=null;
+      if(!focused||focused.base.seed.sub)return unknownOrb();
+      const kind=await compactKind(focused.base,now);
+      // A quiet supervisor can still have live workers in a matched group.
+      let count=0;
+      for(const child of focused.entries){
+        if(child===focused.base||!child.seed.sub)continue;
+        const state=await compactKind(child,now);
+        if(state==='work'||state==='wait')count++;
+      }
+      return {kind,count};
+    }
+    const latest=[...trees.values()].sort((a,b)=>b.last-a.last);
+    const chosen=latest.filter((tree,i)=>i===0||i<6&&now-tree.last<2*DAY||now-tree.last<900000).slice(0,24);
     if(focused&&!chosen.includes(focused))chosen.push(focused);
     this.focusId=focusId;this.focusGroup=focused?this.short(focused.base.id):'';
     const home=trees.get(this.home);
@@ -271,10 +311,35 @@ class Library {
       (a.summary.active?b.order-a.order:0)||b.summary.at-a.summary.at);
     return groups;
   }
-  async state(wanted=''){
+  armIdle(){
     clearTimeout(this.idle);
-    if(this.pending)await this.pending;
+    this.idle=setTimeout(()=>this.release(),45000);this.idle.unref();
+  }
+  async orbState(){
     const route=this.desktop?.read();
+    if(route?.status==='other')return {kind:'idle',count:0};
+    if(route?.status!=='local'||!route.id)return unknownOrb();
+    // Serialize shared file cursors with any in-flight panel refresh.
+    while(this.pending)await this.pending;
+    clearTimeout(this.idle);
+    this.pending=this.scan(route.id,true);
+    try{
+      const result=await this.pending;
+      const current=this.desktop.read(true);
+      return current.status==='local'&&current.id===route.id?result:unknownOrb();
+    }catch{
+      this.dirty=true;
+      return unknownOrb();
+    }finally{
+      this.pending=null;
+      this.armIdle();
+    }
+  }
+  async state(wanted=''){
+    while(this.pending)await this.pending;
+    clearTimeout(this.idle);
+    const route=this.desktop?.read();
+    this.detailAt=this.now();
     const focusId=route?.id||'';
     if(!this.pending&&(!this.groups||this.now()>=this.next||this.focusId!==focusId)) {
       this.pending=this.scan(focusId).then(groups=>{
@@ -282,7 +347,7 @@ class Library {
       }).catch(e=>{this.dirty=true;this.groups=null;throw e}).finally(()=>{this.pending=null});
     }
     await this.pending;
-    this.idle=setTimeout(()=>this.release(),45000);this.idle.unref();
+    this.armIdle();
     if(wanted==='desktop'){
       const current=this.desktop?.read();
       const status=current?.status||'unavailable';

@@ -7,10 +7,21 @@ const assert=require('node:assert/strict');
 const {once}=require('node:events');
 const {setTimeout:delay}=require('node:timers/promises');
 const {Dock}=require('../bridge/dock.cjs');
+const {Library}=require('../bridge/logs.cjs');
 const {createTicket}=require('../bridge/http.cjs');
 const test=require('./fixture.cjs')();
 const db=require('./routes.cjs')(test);
-let dock,reply,storage;
+const library=new Library(test.config);
+let dock,reply,storage,ball;
+async function seeBall(kind,count,limit=7500){
+ const until=Date.now()+limit;
+ do{
+  ball=null;dock.send('test-orb');await waitFor(()=>ball!==null,3000);
+  if(ball==='orb-view '+kind+' '+count+' 1')return;
+  await delay(110);
+ }while(Date.now()<until);
+ throw Error('expected '+kind+' '+count+', received '+ball);
+}
 function checkErrors(){
  const s=dock.status();
  assert.equal(s.errors,0,s.notice);
@@ -44,9 +55,10 @@ async function stop(){
   const origin=await test.start(),port=new URL(origin).port;
   storage=path.resolve(__dirname,'../dock-data/probe-'+port+'.local.json');
   assert(!fs.existsSync(storage),'do not overwrite existing test data');
-  dock=new Dock(db.desktop,()=>createTicket(test.config.secret),{args:['--probe',port]});
+  dock=new Dock(db.desktop,()=>createTicket(test.config.secret),{args:['--probe',port],orbState:()=>library.orbState()});
   const receive=dock.receive.bind(dock);
   dock.receive=line=>{
+   if(line.startsWith('orb-view '))ball=line;
    const m=/^bounds (-?\d+) (-?\d+) (\d+) (\d+) (follow|floating) ([01])$/.exec(line);
    if(m)reply={x:+m[1],y:+m[2],w:+m[3],h:+m[4],mode:m[5],pin:+m[6]};
    receive(line);
@@ -80,9 +92,31 @@ async function stop(){
   await waitFor(s=>s.switches>before&&s.web==='empty');
   assert.deepEqual(await bounds(),free);
   const mini=await bounds('fold','drag move 80 100');
-  assert.deepEqual(mini,{...free,x:705,y:128,w:110,h:38});
+  assert.deepEqual(mini,{...free,x:705,y:128,w:60,h:60});
+  await seeBall('unknown',-1);
   db.chat(test.config.home);
   await waitFor(s=>s.switches>=before+2);
+  await seeBall('work',0);
+  const workers=[];
+  for(let j=0;j<5;j++){
+   const f=test.add(test.fresh(),{thread_source:'subagent',source:{subagent:{thread_spawn:{parent_thread_id:test.config.home,agent_path:'/root/unit'+j}}}});
+   fs.appendFileSync(f,test.event('task_started',{turn_id:test.fresh()}));
+   workers.push(f);
+  }
+  await seeBall('work',5,18000);
+  fs.appendFileSync(workers[0],test.event('turn_aborted'));
+  await seeBall('work',4);
+  if(process.env.OFFICE_TEST_COLD==='1'){
+   await waitFor(s=>s.web==='cold',75000);
+   fs.appendFileSync(workers[1],test.event('task_complete'));
+   await seeBall('work',3);
+   console.log('PASS: native badge still updates after WebView release');
+  }
+  await stop();dock.start();
+  await waitFor(s=>s.state==='collapsed'&&s.windowMode==='floating',22000);
+  assert.deepEqual(await bounds(),mini);
+  await seeBall('work',process.env.OFFICE_TEST_COLD==='1'?3:4);
+  console.log('PASS: real bridge to hidden native agent badge, switch, live updates, folded restart');
   assert.equal(dock.status().state,'collapsed');
   free=await bounds('expand');
   assert.deepEqual(free,{...mini,w:556,h:704});await waitFor(s=>s.web==='paired');
@@ -122,6 +156,6 @@ async function stop(){
  }finally{
   if(dock?.proc)await stop().catch(()=>dock.stop());
   if(storage&&dock)fs.rmSync(storage,{force:true});
-  await test.stop();db.close();await test.clean();
+  library.release();await test.stop();db.close();await test.clean();
  }
 })().catch(e=>{console.error(e.stack);process.exitCode=1});

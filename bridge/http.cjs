@@ -5,7 +5,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {Library}=require('./logs.cjs');
 const HOST='127.0.0.1', PORT=17641;
-const marker='pixel-office-live/0.6.0';
+const marker='pixel-office-live/0.7.0';
 const PANEL_TTL=15*60*1000;
 const codeFormat=/^[A-F0-9]{4}-[A-F0-9]{4}-[A-F0-9]{4}$/;
 const panelActions=new Set(['/bridge/panel/request','/bridge/panel/check','/bridge/panel/cancel']);
@@ -190,8 +190,9 @@ async function main(){
   const {Desktop}=require('./desktop.cjs');
   config.desktop=new Desktop(config.root);
   const {Dock}=require('./dock.cjs');
-  const dock=new Dock(config.desktop,()=>createTicket(config.secret));
-  const app=createOffice({config,htmlPath,dock});
+  const library=new Library(config);
+  const dock=new Dock(config.desktop,()=>createTicket(config.secret),{orbState:()=>library.orbState()});
+  const app=createOffice({config,htmlPath,library,dock});
   app.once('listening',()=>{
     console.log('像素办公室已在本机启动。请打开应用目录中的 open.html，用 Ctrl+C 停止服务。');
     if(!process.argv.includes('--no-dock'))dock.start();

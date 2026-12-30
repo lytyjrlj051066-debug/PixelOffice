@@ -2,7 +2,7 @@
 
 把 Codex 的主会话和子智能体放在同一间像素办公室里。点一下工位就能看任务、公开进展和本轮结果。看板只读，不代发指令，不调用模型。
 
-**[下载 Windows x64 实时版](https://github.com/lytyjrlj051066-debug/PixelOffice/releases/download/v0.6.0/PixelOffice-v0.6.0-win-x64.zip)** · [下载单文件离线版](https://github.com/lytyjrlj051066-debug/PixelOffice/releases/download/v0.6.0/PixelOffice.html) · [SHA-256 校验值](https://github.com/lytyjrlj051066-debug/PixelOffice/releases/download/v0.6.0/SHA256SUMS.txt) · [更新记录](CHANGELOG.md)
+**[下载 Windows x64 实时版](https://github.com/lytyjrlj051066-debug/PixelOffice/releases/download/v0.7.0/PixelOffice-v0.7.0-win-x64.zip)** · [下载单文件离线版](https://github.com/lytyjrlj051066-debug/PixelOffice/releases/download/v0.7.0/PixelOffice.html) · [SHA-256 校验值](https://github.com/lytyjrlj051066-debug/PixelOffice/releases/download/v0.7.0/SHA256SUMS.txt) · [更新记录](CHANGELOG.md)
 
 ![实时页面中，主管在中间汇总项目进度，四个子会话分别在核对数据、整理图片、校对文稿和检查排版](docs/界面预览.png)
 
@@ -20,14 +20,22 @@
 
 ![选中自由悬浮，中间是拖动手柄，右边可切换置顶和收起](docs/自由悬浮.png)
 
-点「收起」后，小窗也能移动。单击小窗展开。下方的「跟随聊天」单独控制会话范围。共享屏幕前请收起悬浮窗或断开连接。
+### 看悬浮球上的人数
 
-![收起后的办公室按钮](docs/收起悬浮窗.png)
+在「自由悬浮」模式下点「收起」，办公室会缩成一个像素终端。拖动悬浮球可以移动，单击展开。下图来自 Windows 控件，用模拟数据展示 3 个活跃子智能体，主任务正在进行。
+
+![像素终端左下角是金色双人标牌，右下角是主任务的状态图标](docs/收起悬浮窗.png)
+
+- **左下角看人数**。统计当前 Codex 本地对话里进行中或待确认的子智能体，跨楼层去重，包含嵌套任务。主管、已完成和已中断的子智能体不计入。无人活跃时显示 `0`，数据不可用时显示短横线。超过 99 时显示 `99+`，鼠标悬停可看完整人数。
+- **右下角看主任务**。波形表示进行中，感叹号表示待确认，对勾表示完成，叉号表示中断，月亮表示空闲，问号表示状态不明。
+- 悬浮球始终跟随当前对话。展开面板里的会话选择和筛选只影响面板。收起后仍可看到人数和状态，分享屏幕前可切回「跟随 Codex」或停止服务。
+
+从 v0.6.0 或 v0.3.2 更新时，请按[升级步骤](docs/实时连接.md)同时更新本机服务、网页和已启用的桌面窗口。
 
 ## 先试试离线版
 
 1. 用桌面版 Chrome 或 Edge 打开下载的 `PixelOffice.html`。页面已内嵌图片和程序，无需环境配置。
-2. 试用时，把 [office-demo.json](https://raw.githubusercontent.com/lytyjrlj051066-debug/PixelOffice/v0.6.0/examples/office-demo.json) 另存为 JSON 文件，拖到办公室里。也可以在解压的 Windows 包内找到 `examples/office-demo.json`。
+2. 试用时，把 [office-demo.json](https://raw.githubusercontent.com/lytyjrlj051066-debug/PixelOffice/v0.7.0/examples/office-demo.json) 另存为 JSON 文件，拖到办公室里。也可以在解压的 Windows 包内找到 `examples/office-demo.json`。
 3. 点第三个工位查看待确认事项，再打开「交付记录」查看第四个工位的结果。点「管理连接」中的「断开」清空本页数据。
 4. 普通 JSON 快照按每层四个工位展示。要看主管工位，请接入包含主会话的 Codex 记录。
 5. 查看自己的记录时，点「接入会话」，选择 `.jsonl` 文件或日期文件夹。Windows 常用目录是 `%USERPROFILE%\.codex\sessions`，自定义 `CODEX_HOME` 时改用其下的 `sessions` 目录。
@@ -67,4 +75,4 @@ Windows 实时版也包含离线网页 `dist/像素办公室.html`。包内没�
 
 本项目独立实现，参考了 [Workroom](https://github.com/mooi218/workroom) 的任务总览和交付跟踪，以及 [Pixel Office](https://github.com/frankshane/pixel-office) 的工位交互。人物和图标由本地 SVG 绘制，办公室底图由图像生成工具制作。第三方声明中的许可适用于相应的上游内容。原创代码和素材尚未指定开源许可证。
 
-PixelOffice is a local, read-only viewer for Codex sessions and subagents. The optional Windows desktop panel can follow Codex or float independently with a saved position, size and pin setting. The UI is in Chinese. Open the standalone HTML in a desktop Chromium browser and drop the sample JSON onto the room to try it without connecting any personal session.
+PixelOffice is a local, read-only viewer for Codex sessions and subagents. The optional Windows panel follows Codex or floats independently. Collapse the floating panel to see a gold badge with the active subagent count and a separate icon for the main task. The UI is in Chinese. To try it offline, open the standalone HTML in a desktop Chromium browser and drop the sample JSON onto the room.
