@@ -65,7 +65,7 @@ class Dock{
   this.orbGeneration++;this.orbBusy=false;this.orbDue=0;this.orbLast='';this.orbSent=0;this.orbHealthy=false;
  }
  showingOrb(){
-  return !this.stopped&&this.online&&this.active&&this.state==='collapsed'&&this.windowMode==='floating'&&typeof this.orbState==='function';
+  return !this.stopped&&this.online&&this.active&&this.state==='collapsed'&&this.mode==='full'&&typeof this.orbState==='function';
  }
  publishOrb(data){
   // Only a generation, a known status and an integer cross the private pipe.
@@ -139,7 +139,8 @@ class Dock{
    this.transitions.push(mode);if(this.transitions.length>8)this.transitions.shift();
    this.mode=mode;this.send('layout '+mode+' '+this.switches);
   }
-  if(this.showingOrb())this.pollOrb();
+  // On a new chat the attached window expands. Only a free orb stays folded.
+  if(this.showingOrb()&&(!changed||this.windowMode==='floating'))this.pollOrb();
  }
  stop(){
   this.stopped=true;clearInterval(this.timer);clearTimeout(this.retry);this.resetOrb();

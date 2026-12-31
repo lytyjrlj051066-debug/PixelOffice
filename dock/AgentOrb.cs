@@ -192,10 +192,10 @@ internal sealed partial class DockForm {
             default:status="状态暂不可用";break;
         }
         var count=open.Agents<0?"活跃子智能体数量暂不可用":"活跃子智能体 "+open.Agents+" 个（不含主管）";
-        string text=floating?"当前对话 · "+status+"，"+count:"展开像素办公室";
-        open.AccessibleName=floating?"像素办公室，"+text:"展开像素办公室";
-        open.AccessibleDescription=floating?"单击展开，拖动移动悬浮球":"展开像素办公室";
-        tips.SetToolTip(open,floating?text+Environment.NewLine+open.AccessibleDescription:text);
+        string text="当前对话 · "+status+"，"+count;
+        open.AccessibleName="像素办公室，"+text;
+        open.AccessibleDescription=floating?"单击展开，拖动移动悬浮球":"跟随 Codex，单击展开像素办公室";
+        tips.SetToolTip(open,text+Environment.NewLine+open.AccessibleDescription);
     }
     void UpdateBall(string kind,int count){
         if(open.TaskKind==kind&&open.Agents==count)return;
@@ -206,7 +206,7 @@ internal sealed partial class DockForm {
         lastBall=DateTime.MinValue;UpdateBall("unknown",-1);
     }
     void ReadBall(string line){
-        if(!floating||!manualFold||state!="collapsed")return;
+        if(!manualFold||state!="collapsed")return;
         Match m=OrbFrame.Match(line);
         if(!m.Success||m.Groups[1].Value!=generation)return;
         lastBall=DateTime.UtcNow;
@@ -214,7 +214,7 @@ internal sealed partial class DockForm {
         UpdateBall(m.Groups[2].Value,count=="?"?-1:int.Parse(count,CultureInfo.InvariantCulture));
     }
     void TickBall(DateTime now){
-        if(!floating||!manualFold||state!="collapsed")return;
+        if(!manualFold||state!="collapsed")return;
         if(lastBall!=DateTime.MinValue&&(now<lastBall||(now-lastBall).TotalSeconds>7))ResetBall();
         bool blink=(open.TaskKind=="work"||open.TaskKind=="wait")&&
                    (now.Ticks/TimeSpan.TicksPerMillisecond)%5920<160;

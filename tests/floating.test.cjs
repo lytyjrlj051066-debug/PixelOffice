@@ -139,6 +139,44 @@ async function stop(){
   assert.deepEqual(right,{...pinned,x:1004,y:550,w:396,h:350});
   await bounds('follow');
   assert.deepEqual(await bounds(),start);
+  // The attached orb shares the live badge, but must stay anchored to the
+  // host, yield to the native panel, and expand on the next conversation.
+  // test-bounds carries the remembered free-window pin. The live status
+  // reports that this control is not a separately pinned floating window.
+  const attached={...start,x:1375,y:266,w:60,h:60};
+  const active=process.env.OFFICE_TEST_COLD==='1'?3:4;
+  assert.deepEqual(await bounds('fold','drag move -100 120'),attached);
+  await seeBall('work',active);
+  assert.equal(dock.status().pinned,false);
+  assert(dock.status().orbReceiving);
+  dock.send('test-close');
+  await waitFor(s=>s.state==='standby'&&!s.active&&!s.orbReceiving);
+  fs.appendFileSync(workers[2],test.event('task_complete'));
+  dock.send('test-reopen');
+  await waitFor(s=>s.state==='collapsed'&&s.active);
+  await seeBall('work',active-1);
+  assert.deepEqual(await bounds(),attached);
+  db.tab(test.config.home);dock.present();
+  await waitFor(s=>s.state==='native'&&!s.orbReceiving);
+  db.tab(test.config.home,{tabsHidden:true});
+  await waitFor(s=>s.state==='collapsed'&&s.orbReceiving);
+  await seeBall('work',active-1);
+  if(process.env.OFFICE_TEST_COLD==='1'){
+   await waitFor(s=>s.web==='cold',75000);
+   fs.appendFileSync(workers[3],test.event('turn_aborted'));
+   await seeBall('work',active-2);
+   console.log('PASS: follow orb updates after the WebView is released');
+  }
+  assert.deepEqual(await bounds('expand'),start);
+  await waitFor(s=>s.state==='expanded'&&s.web==='paired'&&!s.orbReceiving);
+  assert.deepEqual(await bounds('fold'),attached);
+  await waitFor(s=>s.orbReceiving);
+  db.chat(test.fresh());
+  await waitFor(s=>s.state==='expanded'&&s.web==='empty'&&!s.orbReceiving);
+  assert.deepEqual(await bounds(),start);
+  db.chat(test.config.home);
+  await waitFor(s=>s.web==='paired');
+  console.log('PASS: follow orb, pin to host, hide/return, native takeover, updated count, expand on chat change');
   await stop();dock.start();
   await waitFor(s=>s.state==='expanded'&&s.windowMode==='follow'&&s.web==='paired',27000);
   assert.deepEqual(await bounds(),start);assert.deepEqual(await bounds('float'),right);

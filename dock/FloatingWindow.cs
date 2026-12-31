@@ -208,7 +208,6 @@ internal sealed partial class DockForm {
             Program.Send("seen "+Host.ExposedPoints(Handle,freeWork)+" "+(Host.Topmost(Handle)?1:0)+" "+
                 (Host.GetForegroundWindow()==Handle?1:0)+" "+actual.Width+" "+actual.Height);
         }
-        TickBall(DateTime.UtcNow);
         KeepPage(manualFold);
     }
     protected override void WndProc(ref Message msg){

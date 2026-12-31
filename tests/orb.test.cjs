@@ -99,6 +99,46 @@ async function counts(){
  }
 }
 
+async function followPipe(){
+ const lines=[];
+ let id='a',native=false,calls=0,finish,answer=()=>({kind:'work',count:2});
+ const desktop={read:()=>({id,status:'local',native})};
+ const dock=new Dock(desktop,()=>'',{orbState:()=>{calls++;return answer()}});
+ dock.send=line=>lines.push(line);
+ dock.stopped=false;
+ const last=()=>lines.at(-1);
+ const poll=async()=>{dock.orbDue=0;dock.update();await tick()};
+ dock.receive('hello');dock.receive('window follow 0 1');dock.receive('active');
+ dock.receive('state expanded');await poll();assert.equal(calls,0);
+ dock.receive('state collapsed');await tick();
+ assert.equal(last(),'orb 0 work 2');assert(dock.status().orbReceiving);
+ answer=()=>new Promise(resolve=>{finish=resolve});await poll();
+ dock.receive('inactive');const hidden=lines.length;
+ finish({kind:'work',count:9});await tick();
+ assert.equal(lines.length,hidden);assert(!dock.status().orbReceiving);
+ answer=()=>({kind:'wait',count:1});
+ dock.receive('active');dock.receive('state collapsed');await tick();
+ assert.equal(last(),'orb 0 wait 1');
+ dock.receive('web manual');assert.equal(last(),'orb 0 unknown ?');
+ const paused=calls;dock.receive('web cold');await poll();assert.equal(calls,paused);
+ dock.receive('web paired');await tick();assert.equal(last(),'orb 0 wait 1');
+ native=true;dock.present();await poll();
+ assert.equal(last(),'layout native 0');assert(!dock.status().orbReceiving);
+ dock.receive('state native');const covered=calls;await poll();assert.equal(calls,covered);
+ native=false;await poll();assert.equal(last(),'layout full 0');
+ dock.receive('state collapsed');await tick();assert.equal(last(),'orb 0 wait 1');
+ dock.receive('state hidden');const clipped=calls;await poll();assert.equal(calls,clipped);
+ assert(!dock.status().orbReceiving);
+ dock.receive('state collapsed');await tick();assert(dock.status().orbReceiving);
+ answer=()=>new Promise(resolve=>{finish=resolve});await poll();
+ id='b';const pending=calls;await poll();assert.equal(last(),'layout full 1');
+ assert.equal(calls,pending);
+ dock.receive('state expanded');finish({kind:'work',count:19});await tick();
+ assert.equal(last(),'layout full 1');assert(!dock.status().orbReceiving);
+ answer=()=>({kind:'done',count:0});dock.receive('state collapsed');await tick();
+ assert.equal(last(),'orb 1 done 0');dock.stop();
+ console.log('PASS follow orb: folded, native, inactive, hidden, disconnect, resume, chat change and stale replies');
+}
 async function pipe(){
  const lines=[];
  let id='first',calls=0,answer=()=>({kind:'work',count:3});
@@ -108,8 +148,7 @@ async function pipe(){
  dock.stopped=false;
  const poll=async()=>{dock.orbDue=0;dock.update();await tick()};
  const last=()=>lines.filter(s=>s.startsWith('orb ')).at(-1);
- dock.receive('hello');dock.receive('active');dock.receive('state collapsed');
- await poll();assert.equal(calls,0);
+ dock.receive('hello');dock.receive('active');
  dock.receive('state expanded');dock.receive('window floating 1 1');
  await poll();assert.equal(calls,0);
  dock.receive('state collapsed');await tick();
@@ -146,4 +185,4 @@ async function pipe(){
  assert(lines.every(s=>/^(?:layout full [01]|orb [01] (?:(?:work|wait|done|unknown) \d+|unknown \?)|quit)$/.test(s)));
  console.log('PASS orb: private protocol, polling, heartbeat, cold WebView, manual disconnect, race, rejection, resume and shutdown');
 }
-counts().then(pipe).catch(err=>{console.error(err);process.exitCode=1});
+counts().then(followPipe).then(pipe).catch(err=>{console.error(err);process.exitCode=1});

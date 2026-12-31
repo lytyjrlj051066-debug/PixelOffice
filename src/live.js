@@ -40,7 +40,7 @@ function liveBox(){
  showModal('live','管理连接','<div class="currentFeed"><div><b>'+label+'</b><small id="localState">'+esc(desc)+'</small></div>'+(online&&authorized||!online&&feed?'<button class="danger" data-action="disconnect">断开</button>':'')+'</div>'+invite+
   (authorized&&!online?'<button class="method" data-live="start"><i>'+ico('plug')+'</i><span><b>恢复本机实时连接</b><small>只读跟踪 Codex，自动查找主会话和子会话。</small></span>'+ico('right')+'</button>':'')+mode+
   '<button class="method" data-live="manual"><i>'+ico('folder')+'</i><span><b>临时查看其他记录</b><small>手动选择日志或快照，刷新网页将恢复实时连接。</small></span>'+ico('right')+'</button>'+
-  '<p class="footnote">仅连接这台电脑的 127.0.0.1。页面可见时约每秒检查一次，切回页面立即同步。自由悬浮收起后，金色标牌继续统计当前对话中活跃的子智能体，不含主管。会话内容不写入浏览器存储，不发送至外部。断开仅清空当前页面。</p>'+
+  '<p class="footnote">仅连接这台电脑的 127.0.0.1。页面可见时约每秒检查一次，切回页面立即同步。两种桌面模式收起后，悬浮球的金色标牌显示当前对话中活跃的子智能体人数，不含主管。会话内容不写入浏览器存储，不发送至外部。断开仅清空当前页面。</p>'+
   (authorized&&!dockPort?'<div class="actionRow"><button class="soft" data-live="forget">清除此浏览器的连接凭据</button></div>':''))
 }
 function groupsBox(){

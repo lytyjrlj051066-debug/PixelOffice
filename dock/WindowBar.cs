@@ -57,17 +57,9 @@ internal sealed class BarButton:Button {
             }
             g.SmoothingMode=SmoothingMode.None;
         }
-        bool vertical=Text.Contains("\n");
         var flags=TextFormatFlags.NoPrefix|TextFormatFlags.NoPadding|TextFormatFlags.VerticalCenter|
-                  TextFormatFlags.HorizontalCenter|TextFormatFlags.PreserveGraphicsClipping;
-        if(!vertical)flags|=TextFormatFlags.SingleLine;
-        Rectangle place=ClientRectangle;
-        if(vertical){
-            var parts=Text.Split('\n');
-            int step=Math.Min(h/parts.Length,(int)Math.Round(20*unit));
-            for(int i=0;i<parts.Length;i++)
-                TextRenderer.DrawText(g,parts[i],Font,new Rectangle(0,(h-parts.Length*step)/2+i*step,w,step),ink,flags|TextFormatFlags.SingleLine);
-        }else TextRenderer.DrawText(g,Text,Font,place,ink,flags);
+                  TextFormatFlags.HorizontalCenter|TextFormatFlags.PreserveGraphicsClipping|TextFormatFlags.SingleLine;
+        TextRenderer.DrawText(g,Text,Font,ClientRectangle,ink,flags);
     }
     public static void Grip(Graphics g,int cx,int cy,float unit,Color color){
         int size=Math.Max(2,(int)Math.Round(2*unit)),stride=(int)Math.Round(4*unit);
@@ -81,7 +73,7 @@ internal sealed partial class DockForm {
     readonly BarButton fold=new BarButton(),resize=new BarButton(),open=new BarButton();
     readonly ToolTip tips=new ToolTip {InitialDelay=430,ReshowDelay=150,AutoPopDelay=5200,ShowAlways=true};
     readonly Panel grip=new Panel();
-    int Edge {get{return floating&&manualFold?0:Math.Max(1,(int)Math.Round((floating?6:1)*scale));}}
+    int Edge {get{return manualFold?0:Math.Max(1,(int)Math.Round((floating?6:1)*scale));}}
     int Px(int value){return (int)Math.Round(value*scale);}
     void AddAction(BarButton b,string text,string desc,int order){
         b.Text=text;b.BackColor=panel;b.ForeColor=Color.FromArgb(213,228,248);
@@ -94,8 +86,8 @@ internal sealed partial class DockForm {
         AddAction(floatButton,"自由悬浮","独立显示，可拖动顶栏、调整边框和切换置顶",1);
         AddAction(resize,"加宽","切换跟随窗口宽度",2);
         AddAction(pinButton,"置顶","将悬浮窗固定在其他窗口上方",2);
-        AddAction(fold,"收起","收起办公室，点小按钮展开",3);
-        AddAction(open,"办\n公\n室","展开像素办公室",0);open.ForeColor=mint;
+        AddAction(fold,"收起","收起为像素终端，单击悬浮球展开",3);
+        AddAction(open,"","展开像素办公室",0);
         grip.BackColor=panel;grip.TabStop=false;
         grip.Paint+=(s,e)=>{
             if(!floating||grip.Width<Px(14))return;
@@ -135,8 +127,6 @@ internal sealed partial class DockForm {
         tips.SetToolTip(pinButton,prefs.pinned?"取消置顶，可从任务栏找回窗口":"让办公室保持在其他窗口上方");
         strip.Cursor=grip.Cursor=floating?Cursors.SizeAll:Cursors.Default;
         grip.Visible=floating;
-        open.Text=floating?"":"办\n公\n室";
-        if(!floating)ResetBall();
         SetBallHint();
         open.Invalidate();grip.Invalidate();
     }
@@ -152,7 +142,7 @@ internal sealed partial class DockForm {
         }
         SuspendLayout();strip.SuspendLayout();
         int inside=Math.Max(1,w-2*edge);
-        open.Orb=floating&&folded;
+        open.Orb=folded;
         UpdateBallRegion();
         open.Visible=folded;open.Bounds=new Rectangle(edge,edge,inside,Math.Max(1,h-2*edge));
         strip.Bounds=new Rectangle(edge,edge,inside,bar);
@@ -172,10 +162,10 @@ internal sealed partial class DockForm {
     }
     protected override void OnPaint(PaintEventArgs e){
         base.OnPaint(e);
-        if((floating&&manualFold)||ClientSize.Width<2||ClientSize.Height<2)return;
+        if(manualFold||ClientSize.Width<2||ClientSize.Height<2)return;
         int w=ClientSize.Width-1,h=ClientSize.Height-1;
         using(var edge=new Pen(Color.FromArgb(49,77,103)))e.Graphics.DrawRectangle(edge,0,0,w,h);
-        if(!floating||manualFold)return;
+        if(!floating)return;
         using(var corner=new Pen(Color.FromArgb(108,150,170),Math.Max(1,Px(1)))){
             for(int i=4;i<=10;i+=4)e.Graphics.DrawLine(corner,w-Px(i),h-Px(2),w-Px(2),h-Px(i));
         }

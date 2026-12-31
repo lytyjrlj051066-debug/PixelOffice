@@ -12,8 +12,8 @@ using System.Text.RegularExpressions;
 
 [assembly: AssemblyTitle("像素办公室 · 跟随与悬浮窗口")]
 [assembly: AssemblyProduct("像素办公室")]
-[assembly: AssemblyVersion("0.7.0.0")]
-[assembly: AssemblyFileVersion("0.7.0.0")]
+[assembly: AssemblyVersion("0.8.0.0")]
+[assembly: AssemblyFileVersion("0.8.0.0")]
 
 namespace PixelOffice {
 internal static class Program {
@@ -208,16 +208,19 @@ internal static class Geometry {
         Func<int,int> px=n=>(int)Math.Round(scale*n);
         var b=Rectangle.Intersect(work,parent);
         int top=b.Top+px(52),bottom=b.Bottom-px(12);
+        if(folded){
+            // The orb needs much less outside space than the expanded office.
+            int side=px(AgentOrb.Side),gap=px(5);
+            int left=work.Right-b.Right>=side+gap?b.Right+gap:b.Right-gap-side;
+            int y=Math.Max(top,Math.Min(bottom-side,b.Top+b.Height*29/100));
+            return new Rectangle(left,y,side,side);
+        }
         int room=work.Right-b.Right-px(14);
         int width=px(large?496:404);
         bool outside=room>=px(350);
         width=Math.Min(width,outside?room:Math.Min(b.Width-px(14),Math.Max(px(325),b.Width*39/100)));
         int height=Math.Min(px(1020),bottom-top);
         int x=outside?b.Right+px(7):b.Right-width-px(9);
-        if (folded) {
-            int y=Math.Max(top,Math.Min(bottom-px(92),b.Top+b.Height*29/100));
-            return new Rectangle(outside?b.Right+px(5):b.Right-px(45),y,px(40),px(92));
-        }
         return new Rectangle(x,top,Math.Max(1,width),Math.Max(1,height));
     }
 }

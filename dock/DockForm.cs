@@ -14,7 +14,7 @@ internal sealed partial class DockForm : Form {
     readonly System.Windows.Forms.Timer timer=new System.Windows.Forms.Timer();
     readonly Label hint=new Label();
     readonly Panel strip=new Panel();
-    readonly Color night=Color.FromArgb(12,21,39),panel=Color.FromArgb(21,37,60),mint=Color.FromArgb(119,234,198);
+    readonly Color night=Color.FromArgb(12,21,39),panel=Color.FromArgb(21,37,60);
     WebView2 page;
     bool active,initialized,quitting,manualFold,large,settingUp,simulationOn=true;
     string mode="",generation="",state="",web="";
@@ -90,7 +90,7 @@ internal sealed partial class DockForm : Form {
         if(!Regex.IsMatch(line,@"^layout (full|native) \d{1,10}$"))return;
         string[] s=line.Split(' ');
         bool changed=generation!=s[2];
-        if(changed&&floating&&manualFold)ResetBall();
+        if(changed&&manualFold)ResetBall();
         if(changed&&!floating)manualFold=false;
         if(changed&&!manualFold&&page!=null&&initialized&&(floating||s[1]!="native"))Post("sync");
         generation=s[2];mode=s[1];RefreshFrame(true);
@@ -169,7 +169,7 @@ internal sealed partial class DockForm : Form {
         KeepPage(folded);
     }
     void KeepPage(bool folded){
-        if(folded){TrimPage();return;}
+        if(folded){TickBall(DateTime.UtcNow);TrimPage();return;}
         lastUse=DateTime.UtcNow;
         if(page==null&&DateTime.UtcNow>=retryAt&&!settingUp)LoadPage();
         if(page!=null&&!settingUp&&web!="manual"){
