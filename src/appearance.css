@@ -1,0 +1,141 @@
+/* Original palette and layout stay in the base styles, including the classic preset. */
+html.finish{
+ --night:var(--base);--card:var(--layer);--inset:var(--plate);--line:var(--rule);
+ --text:var(--ink);--muted:var(--sub);--mint:var(--ok);--amber:var(--hold);--blue:var(--done);--coral:var(--stop);
+ --focus:var(--hi);--key-cut:none;--accent-cut:none;
+}
+html.finish:is([data-back=blueprint],[data-back=mint],[data-back=amber]){color-scheme:light}
+html.finish body{isolation:isolate;background:none}
+html.finish *{scrollbar-color:var(--ridge) transparent}
+html.finish [data-state=unknown]{--tone:var(--sub)}
+#officeArt{position:fixed;z-index:-1}
+.finish .top{background:transparent;box-shadow:none;border-color:transparent}
+.finish .brand h1{font-weight:900;letter-spacing:.01em;text-shadow:none}
+.finish:is([data-back=aurora],[data-back=orbit],[data-back=arcade],[data-back=neon]) h1{text-shadow:0 2px 1px var(--shade),0 0 6px var(--shade)}
+.finish #logo svg{filter:drop-shadow(0 2px 0 var(--shade))}
+.finish .global .divider{display:none}
+.finish .global{gap:7px}
+.finish .panel,.finish dialog{border-color:var(--rule);border-radius:var(--radius);color:var(--ink)}
+.finish #studio{background:var(--plate);border-color:var(--ridge)}
+.finish #station{background:linear-gradient(145deg,var(--layer),color-mix(in srgb,var(--layer) 87%,var(--plate)))}
+.finish #detail,.finish .mapTools{border-color:var(--rule)}
+.finish .mapTools{background:var(--plate)}
+.finish #counts{background:transparent;box-shadow:none;gap:7px}
+.finish .stat:before,.finish .stat:after{display:none}
+.finish .stat span,.finish .counter,.finish .counter strong,.finish .counter i,.finish .flow p.excerpt,.finish body.linked .flow .excerpt{color:var(--ink)}
+.finish .stat svg{filter:none}
+.finish .activity,.finish #feedback{color:var(--sub)}
+.finish .activity:before{border-color:var(--rule)}
+.finish .portrait{border:1px solid var(--ridge);background:var(--kd);box-shadow:none}
+.finish #stationTitle.supervisorTitle,.finish #stationTitle.supervisorTitle i{color:var(--medal)}
+.finish #badge{background:var(--hold);color:var(--plate)}
+.finish .mapActions,.finish #pages{gap:5px}
+.finish #footTools{gap:8px}
+.finish .top-in nav{height:auto;align-self:center;gap:9px}
+.finish .top-in nav button{min-height:42px;gap:6px;position:relative}
+.finish nav button[aria-current]:after{height:2px;width:22px;bottom:3px;inset-inline:auto;left:calc(50% - 11px);box-shadow:none;background:currentColor;opacity:.65}
+.finish #notice{background:var(--plate);border-color:var(--ridge);color:var(--ink)}
+.finish #drop{background:var(--layer);border-color:var(--hi)}
+.finish #drop div,.finish .scopeHeading{color:var(--ink)}
+.finish :is(button:not(.hit),a,input,select):focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.finish .field:focus-within{outline:2px solid var(--focus);outline-offset:1px}
+.finish .field :is(select,input):focus-visible{outline:none}
+.finish #records{background:var(--layer)}
+.finish .field,.finish .columnNames,.finish .recordsHd small,.finish .path,.finish .paper,.finish .currentFeed,.finish .requestNumber{
+ background:var(--plate);border-color:var(--rule);color:var(--sub)
+}
+.finish .gridLine{border-color:var(--rule)}
+.finish .job:hover,.finish .job:focus-visible,.finish .pref:hover{background:color-mix(in srgb,var(--hi) 9%,var(--layer))}
+.finish .job:focus-visible{outline-offset:-3px}
+.finish .jobText b,.finish .recordsHd small,.finish #body .paper,.finish .requestNumber strong{color:var(--ink)}
+.finish :is(.job time,.name,.jobText small,.method small,.currentFeed small,.groupOpt small,.pref small,.pairHelp,.requestNumber span,.requestNumber small),.finish #body p{color:var(--sub)}
+.finish #body :is(.warn,#sourceError){color:var(--hold)}
+.finish :is(.method,.groupOpt){background:var(--plate);border-color:var(--rule);color:var(--ink)}
+.finish :is(.method,.groupOpt):hover,.finish .groupOpt[aria-pressed=true]{background:color-mix(in srgb,var(--hi) 10%,var(--plate));border-color:var(--hi)}
+.finish .method i{color:var(--hi);background:var(--layer)}
+.finish .method>svg,.finish .groupOpt>i,.finish .groupOpt[aria-pressed=true] b,.finish .groupOpt[aria-pressed=true]>i{color:var(--hi)}
+.finish .switch{background:color-mix(in srgb,var(--ink) 32%,var(--plate))}
+.finish .switch:before{background:var(--layer)}
+.finish .pref[aria-checked=true] .switch{background:var(--hi)}
+.finish .pref[aria-checked=true] .switch:before{background:var(--on)}
+.finish .guide summary,.finish a,.finish .read,.finish .seatCode,.finish .pref:hover b{color:var(--hi)}
+.finish .progress>div{border-color:var(--ridge)}
+.finish .danger:hover{color:var(--stop);text-decoration:underline}
+.finish .actionRow{flex-wrap:wrap}
+.finish .actionRow button{max-width:100%;white-space:normal}
+.finish #body .pair strong{min-width:0;overflow-wrap:anywhere}
+
+/* One key surface for persistent controls and the sample in the editor.
+   Scene hit targets, the time overlay and content rows have their own geometry. */
+html.finish :is(button,.keySample):not(:where(.hit,.job,.overlay,.pref,.groupOpt,.method,.lookTile,.danger,.lookText)){
+ --face:var(--kw);--low:var(--kd);--bevel:var(--ridge);--under:var(--shade);--keytext:var(--ink);
+ --elevation:calc(var(--depth) * var(--key-y));
+ color:var(--keytext);border:1px solid var(--bevel);border-radius:var(--key-r);font-weight:650;
+ background:linear-gradient(var(--face),var(--low));box-shadow:0 var(--elevation) 0 var(--under),inset 0 1px #ffffff35;
+ transition:filter .13s,transform .13s,box-shadow .13s;
+}
+html.finish :is(button,.keySample):is([aria-current=page],.primary,.openLog,[aria-pressed=true],.selectedKey):not(:where(.lookTile,.groupOpt,.hit)){
+ --face:var(--hi);--low:var(--hi2);--keytext:var(--on);--bevel:color-mix(in srgb,var(--hi) 75%,var(--on));--under:color-mix(in srgb,var(--hi2) 40%,var(--shade));font-weight:800
+}
+html.finish :is(button,.keySample):is(.stat,.tag,.soft,.groupChip,.tiny,.iconBtn){--key-y:2px}
+html.finish #plug.connected{
+ --face:color-mix(in srgb,var(--ok) 11%,var(--layer));--low:color-mix(in srgb,var(--ok) 5%,var(--plate));--bevel:color-mix(in srgb,var(--ok) 64%,var(--rule));--keytext:var(--ok)
+}
+html.finish .stat{--face:var(--layer);--low:var(--plate);--bevel:var(--rule)}
+html.finish .stat:hover{--bevel:var(--tone)}
+html.finish #connection,html.finish .mapTools .tiny,html.finish #scale,html.finish #footTools button,html.finish .soft,html.finish .groupChip{--key-y:2px;min-height:30px}
+html.finish #connection,html.finish #footTools button,html.finish .soft{padding:4px 9px;gap:5px;font-size:13px}
+html.finish #connection{padding-left:11px;color:var(--ink)}
+html.finish .groupChip{height:auto}
+html.finish #scale{color:var(--ink)}
+html.finish .tiny{height:31px}
+html.finish .tag{font-size:14px}
+/* The variables above are evaluated on each key so the same material can be
+   used with a different palette and with a flat or raised profile. */
+.finish[data-keys=aurora] :is(button,.keySample):not(:where(.hit,.job,.overlay,.pref,.groupOpt,.method,.lookTile,.danger)){
+ background:linear-gradient(165deg,color-mix(in srgb,var(--face) 90%,white),var(--face) 21%,var(--low));
+ box-shadow:0 var(--elevation) 0 var(--under),inset 0 1px 0 #ffffff58,inset 0 -1px 0 #ffffff12,0 3px 10px #08152828
+}
+.finish[data-keys=aurora] :is(nav [aria-current],.openLog,.selectedKey){box-shadow:0 var(--elevation) 0 var(--under),inset 0 1px #ffffffb0,0 0 13px color-mix(in srgb,var(--hi) 26%,transparent)}
+.finish[data-keys=orbit] :is(button,.keySample):not(:where(.hit,.job,.overlay,.pref,.groupOpt,.method,.lookTile,.danger)){
+ background:linear-gradient(160deg,color-mix(in srgb,var(--face) 87%,white) -16%,var(--face) 10%,var(--low) 92%);
+ box-shadow:inset 0 1px 1px #ffffff65,inset 0 -2px 5px #13054022,0 var(--elevation) 0 var(--under),0 3px 8px #1b153524
+}
+.finish[data-keys=arcade] :is(button,.keySample):not(:where(.hit,.job,.overlay,.pref,.groupOpt,.method,.lookTile,.danger)){
+ border:2px solid color-mix(in srgb,var(--shade) 80%,#141028);background:var(--face);
+ box-shadow:0 var(--elevation) 0 color-mix(in srgb,var(--shade) 76%,#140f20),inset 0 2px #ffffff68,inset 0 -3px color-mix(in srgb,var(--low) 85%,#1c1242 15%);font-weight:800
+}
+.finish[data-keys=arcade] nav button[aria-current]:after,.finish[data-keys=alloy] nav button[aria-current]:after{display:none}
+.finish[data-keys=arcade] nav button[aria-current]:before{content:"";width:6px;height:10px;clip-path:polygon(0 0,100% 50%,0 100%);background:currentColor}
+.finish[data-keys=blueprint] button.stat{border-left:3px solid var(--tone)}
+.finish[data-keys=alloy] :is(button,.keySample):not(:where(.hit,.job,.overlay,.pref,.groupOpt,.method,.lookTile,.danger)){
+ clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px);
+ box-shadow:inset 0 1px #ffffff66,inset 0 calc(-1 * var(--elevation)) #080f213d;
+ background:linear-gradient(178deg,var(--face),color-mix(in srgb,var(--face) 75%,var(--low)) 51%,var(--low) 52%);font-weight:750
+}
+.finish[data-keys=alloy] :is(nav button[aria-current],.selectedKey,.openLog,#lookApply){
+ border-color:var(--hi);background:repeating-linear-gradient(115deg,transparent 0 5px,#fff2 5px 8px) 100% 50%/16px 100% no-repeat,linear-gradient(var(--face),var(--low))
+}
+.finish[data-keys=alloy] button:not(.hit):focus-visible{outline:2px solid var(--ink);outline-offset:-4px}
+.finish[data-keys=mint] :is(button,.keySample):not(:where(.hit,.job,.overlay,.pref,.groupOpt,.method,.lookTile,.danger)){
+ box-shadow:inset 0 2px #ffffff75,inset 0 -2px 4px #23554a19,0 var(--elevation) 0 var(--under),0 5px 6px #1d47421a
+}
+.finish[data-keys=neon] :is(button,.keySample):not(:where(.hit,.job,.overlay,.pref,.groupOpt,.method,.lookTile,.danger)){
+ box-shadow:inset 0 1px 0 #ffffff30,0 var(--elevation) 0 var(--under),0 0 7px color-mix(in srgb,var(--bevel) 22%,transparent)
+}
+.finish[data-keys=neon] :is(nav button[aria-current],.selectedKey,.openLog){box-shadow:inset 0 -1px 0 #fff4,0 var(--elevation) 0 var(--under),0 0 13px color-mix(in srgb,var(--hi) 38%,transparent)}
+.finish[data-keys=amber] :is(button,.keySample):not(:where(.hit,.job,.overlay,.pref,.groupOpt,.method,.lookTile,.danger)){
+ background:linear-gradient(90deg,#ffffff29,transparent 40%,#64391205),var(--face);
+ box-shadow:inset 0 2px 0 #ffffff55,inset 0 -2px 0 #45290f12,0 var(--elevation) 0 var(--under)
+}
+@media(hover:hover){
+ html.finish button:not(.hit,.job,.overlay,.pref,.groupOpt,.method,.lookTile,.danger,:disabled):hover{
+  filter:brightness(1.07) saturate(1.16);transform:translateY(-1px);border-color:var(--ink)
+ }
+ html.finish:is([data-back=blueprint],[data-back=mint],[data-back=amber]) button:not(.hit,:disabled):hover{filter:brightness(.97) saturate(1.2)}
+}
+html.finish button:not(.hit,.job,.overlay,.pref,.groupOpt,.method,.lookTile,.danger,:disabled):active{
+ transform:translateY(max(1px,var(--elevation)));filter:brightness(.94);box-shadow:inset 0 2px 5px #11193535
+}
+html.finish button:disabled{opacity:.56;filter:saturate(.35)}
+@media(prefers-reduced-motion:reduce){html.finish button{transition:none!important}}

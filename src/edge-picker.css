@@ -1,0 +1,94 @@
+/* Keep the tabs and actions available while scrolling through the eight styles. */
+#lookTabs{display:flex;flex:none;gap:8px;padding:12px 19px 0}
+#lookTabs button,#edgeControls button{min-height:36px;gap:6px;font-size:14px;line-height:1.3;font-weight:700}
+#lookTabs button{flex:1}
+#modal.lookPeek #lookTabs{display:none}
+#lookTabs svg,#edgeControls svg{width:17px;height:17px}
+html:not(.finish) :is(#lookTabs,#edgeControls) button{border:1px solid var(--rail);background:var(--paper);border-radius:7px}
+html:not(.finish) :is(#lookTabs,#edgeControls) :is([aria-selected=true],[aria-pressed=true]){color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}
+#lookActions #edgeDefault{margin-right:auto}
+#edgePanel{--secondary:var(--sub,var(--muted));--tile-gap:10px}
+#edgeEnabled{padding:0 0 12px;border:0;line-height:1.4}
+#edgeEnabled:hover{background:transparent}
+#edgeEnabled b,#edgeControls b{font-size:15px}
+#edgeEnabled small,#edgeRound{font-size:13px;color:var(--secondary);line-height:1.5}
+#edgeRound{margin:12px 0 6px}
+#edgePreviewOnly{font-size:13px;color:var(--accent);margin:0 0 12px}
+#edgeBoard,.edgeMini{display:flex;align-items:center}
+#edgeBoard{
+ position:relative;isolation:isolate;overflow:hidden;min-height:102px;justify-content:space-between;gap:6px;
+ border:1px solid var(--rail);border-radius:9px;color:#f2f7ff;
+ background:radial-gradient(ellipse at 80% 100%,#32607855,transparent 74%),
+  linear-gradient(#82cef111 1px,transparent 1px) center/16px 16px,
+  linear-gradient(90deg,#82cef111 1px,transparent 1px) center/16px 16px,
+  linear-gradient(115deg,#102136,#172e47)
+}
+#edgeBoard:before,#edgeBoard:after{content:"";position:absolute;z-index:-1;right:-56px;top:50%;transform:translateY(-50%);border-radius:50%;pointer-events:none}
+#edgeBoard:before{width:168px;height:168px;border:1px solid #91dfff45;outline:1px solid #91dfff26;outline-offset:14px;box-shadow:inset 0 0 0 11px #81daff09}
+#edgeBoard:after{width:136px;height:136px;right:-40px;border:3px dashed #91dfff33;background:radial-gradient(closest-side,#58d6fa29,transparent)}
+[data-edge-side=left] #edgeBoard:before{right:auto;left:-56px}
+[data-edge-side=left] #edgeBoard:after{right:auto;left:-40px}
+[data-edge-side=free] #edgeArt{margin-right:18px}
+.edgeCaption{padding:12px 0 12px 18px;text-align:left}
+.edgeCaption b,.edgeCaption small{display:block;line-height:1.4}
+.edgeCaption b{font-size:17px;color:#fff;font-weight:800}
+.edgeCaption small{font-size:12px;color:#c1d9f4;margin-top:6px}
+[data-edge-side=left] .edgeCaption{padding:12px 18px 12px 0;text-align:right}
+[data-edge-side=left] :is(#edgeBoard,.edgeTile){flex-direction:row-reverse}
+#edgeControls{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:13px 0}
+#edgeControls>div{display:flex;gap:6px}
+#edgeControls button{padding:0 13px;font-size:13px;min-height:33px}
+#edgeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--tile-gap)}
+#edgeGrid .edgeTile{
+ display:flex;justify-content:space-between;align-items:stretch;gap:0;min-width:0;padding:0;margin:0;overflow:hidden;
+ border:1px solid var(--rim);border-radius:9px;background:var(--paper);color:var(--tone-ink)
+}
+#edgeGrid .edgeTile:is(:hover,:focus-visible){border-color:var(--accent)}
+#edgeGrid .edgeTile[aria-pressed=true]{
+ color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--paper));
+ border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)
+}
+#edgeGrid .edgeInfo{display:flex;flex:1 1 auto;flex-direction:column;justify-content:center;padding:8px 0 8px 13px}
+#edgeGrid[data-edge-side=left] .edgeInfo{padding-left:9px}
+#edgeGrid .edgeInfo b{display:block;color:inherit;font-size:14px;font-weight:700;overflow:visible}
+#edgeGrid .edgeInfo small{display:flex;align-items:center;gap:7px;font:13px/1.2 var(--mono);color:var(--secondary)}
+#edgeGrid .edgeInfo svg{visibility:hidden;width:15px;height:15px;stroke-width:3;border-radius:50%;background:var(--accent);color:var(--accent-ink);padding:1px}
+#edgeGrid [aria-pressed=true] .edgeInfo svg{visibility:visible}
+#edgeGrid .edgeMini{
+ justify-content:flex-end;flex:none;width:68px;height:76px;
+ background:radial-gradient(circle at right center,#4476934d,transparent 75%)
+}
+#edgeGrid[data-edge-side=left] .edgeMini{justify-content:flex-start;background:radial-gradient(circle at left center,#4476934d,transparent 75%)}
+#edgeGrid .edgeMini svg{width:auto;height:auto;max-width:92%;max-height:88%}
+@media(max-width:440px){
+ #lookTabs{padding:10px 13px 0;gap:7px}
+ #lookTabs button{font-size:13px;min-height:34px}
+ #edgePanel{--tile-gap:8px}
+ #edgeEnabled{padding-bottom:10px}
+ #edgeEnabled b,#edgeControls b{font-size:14px}
+ #edgeBoard{min-height:96px}
+ #edgeControls{margin:10px 0}
+ #edgeControls button{padding-inline:11px}
+ #edgeGrid .edgeMini{width:54px;height:68px}
+ #edgeGrid .edgeInfo{padding-left:9px}
+ #edgeGrid .edgeInfo b{font-size:13px}
+ #edgeGrid .edgeInfo small{font-size:12px}
+}
+@media(max-width:365px){
+ #edgePanel{--tile-gap:6px}
+ #edgeGrid .edgeMini{width:48px;height:63px}
+ #edgeGrid .edgeInfo,#edgeGrid[data-edge-side=left] .edgeInfo{padding-left:6px}
+ #edgeGrid .edgeInfo b{font-size:12px}
+ #edgeGrid .edgeInfo small{gap:3px}
+ .edgeCaption{padding-left:10px}
+ [data-edge-side=left] .edgeCaption{padding-right:10px}
+ .edgeCaption b{font-size:15px}
+ .edgeCaption small,#edgeEnabled small{font-size:12px}
+}
+@media(max-height:600px){
+ #lookTabs{padding-top:7px}
+ #lookTabs button{min-height:30px}
+ #edgeBoard{min-height:86px}
+ #edgeGrid .edgeMini{height:61px}
+}
+@media(pointer:coarse){#lookTabs button,#edgeControls button{min-height:44px}}

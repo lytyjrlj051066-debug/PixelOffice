@@ -1,0 +1,254 @@
+/* The desktop shell keeps its drag grip above the WebView. Reorder the
+   actual controls, never duplicate the task or selected-station DOM. */
+@media(min-width:851px){
+ .finish .top-in{gap:clamp(15px,3.1vw,70px)}
+ .finish .top-in nav{gap:7px}
+ .finish .top-in nav button{padding-inline:clamp(10px,1.1vw,24px)}
+ .finish #officeArt>svg{width:min(960px,82vw);height:clamp(220px,27vw,425px)}
+ .finish #officeArt>svg+svg{inset:auto 0 0 auto}
+ .finish[data-back=neon] #officeArt>svg{width:100%;height:max(156px,18vw)}
+ .finish .summary .sectionHd{gap:4px}
+ .finish .summary .soft{font-size:12px;padding-inline:6px}
+ .finish .summary .stat{column-gap:7px;padding-left:clamp(10px,1vw,19px)}
+ .finish .summary{padding:clamp(12px,1.3vw,22px)}
+ .finish .mapTools{gap:10px;padding-inline:12px}
+ .finish .mapTools:has(#pages:not([hidden])):has(.groupChip:not([hidden])) #seats{display:none}
+ .finish .mapTools:has(#pages:not([hidden])) .groupChip{font-size:12px;padding:0 7px}
+ .finish #pages{font-size:13px;white-space:nowrap}
+}
+@media(min-width:851px) and (max-width:1050px){
+ .finish .top-in{gap:15px}
+ .finish .top-in nav{gap:5px}
+ .finish .top-in nav button{padding-inline:9px;font-size:14px;gap:4px}
+ .finish .global{gap:6px}
+ .finish .global .iconBtn{width:33px;height:34px}
+ .finish .summary .stat{padding-left:8px;column-gap:6px}
+ .finish .stat svg{width:20px}
+ .finish .global .primary{padding:0 9px}
+ .finish .mapTools{gap:6px;padding-inline:8px}
+ .finish .mapActions .divider{margin-inline:0}
+ .finish .mapTools #pages{gap:3px}
+}
+@media(max-width:850px){
+ .finish .top-in nav{display:grid;height:auto;width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:0}
+ .finish .top-in nav button{font-weight:700}
+ .finish .global .iconBtn{height:33px}
+ .finish .mapTools:has(#pages:not([hidden])):has(.groupChip:not([hidden])) #reset,
+ .finish .mapTools:has(#pages:not([hidden])):has(.groupChip:not([hidden])) .divider{display:none}
+}
+@media(max-width:610px){
+ /* A short vertical window benefits from the selected action and status
+    sharing a row instead of using a second full-width call-to-action. */
+ html.finish body{
+  --gap:10px;--pad:13px;--strip:54px;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;
+  padding:9px clamp(9px,3vw,14px) 13px;row-gap:var(--gap);
+ }
+ html.finish :is(.top,.top-in,main.frame,#overview:not([hidden]),#side){display:contents}
+ .finish :is(.brand,.global){align-self:center;order:-2;min-height:var(--strip)}
+ .finish .brand{grid-column:1;gap:6px}
+ .finish .brand h1{font-size:clamp(16px,5vw,21px);letter-spacing:0}
+ .finish .brand #logo svg{width:clamp(26px,7.9vw,35px)}
+ .finish .global{grid-column:2;gap:6px;align-self:center;margin:0}
+ .finish .global .iconBtn{width:32px;height:33px;flex:none}
+ .finish .global .iconBtn svg{width:17px;height:17px}
+ .finish .global #plug{margin:0;padding-inline:8px;min-height:33px;gap:4px;font-size:13px;line-height:1.2}
+ .finish .global #plug svg{width:16px;height:16px}
+ .finish nav,.finish #studio,.finish .summary,.finish #station,.finish #records,.finish footer{grid-column:1/-1;min-width:0}
+ .finish .top-in nav{grid-row:auto;order:1;gap:6px}
+ .finish .top-in nav button{min-height:39px;padding-inline:2px;font-size:clamp(13px,3.65vw,15px);gap:5px}
+ .finish .top-in nav svg{width:17px;height:17px}
+ .finish .top-in nav #badge{font-size:10px;min-width:14px;padding-inline:2px}
+ .finish #studio{order:2;width:100%;justify-self:center}
+ .finish body:not(.wide) #studio{align-self:start}
+ .finish .mapTools{padding:6px 8px 8px;gap:5px;min-height:45px}
+ .finish .mapTools #pages{gap:4px;flex:none}
+ .finish .mapTools .mapActions{gap:5px;flex:none}
+ .finish .mapActions .tiny,.finish #pages .tiny{width:31px;min-height:30px}
+ .finish .mapTools #scale{width:48px;font-size:14px}
+ .finish .mapTools .groupChip{font-size:13px;gap:5px;padding:0 7px}
+ .finish .mapTools .divider{display:none}
+ .finish .mapTools:has(#pages:not([hidden])):has(.groupChip:not([hidden])){flex-wrap:wrap}
+ .finish .mapTools:has(#pages:not([hidden])):has(.groupChip:not([hidden])) #scale{display:none}
+ .finish .summary{order:3;background:transparent;overflow:visible;box-shadow:none;border:none;border-radius:0;padding:0}
+ .finish .summary .sectionHd{display:none}
+ .finish .summary:has(#alltasks[data-mode=unknown]) .sectionHd{display:flex;font-size:13px;margin-bottom:6px}
+ .finish #counts{margin:0;gap:5px;grid-template-columns:repeat(4,minmax(0,1fr))}
+ html.finish :is(body,body.dock) .stat{padding:6px 0;min-height:51px;gap:2px 6px;align-content:center;align-items:center}
+ .finish .stat svg{width:17px;height:17px}
+ .finish .stat span{font-size:12px;line-height:1.25;font-weight:650}
+ .finish .stat strong{font-size:18px}
+ .finish #station{order:4;min-height:fit-content;padding:12px 14px}
+ .finish #station .sectionHd{min-height:23px}
+ .finish #station .sectionHd h2{font-size:16px}
+ .finish #station #detail{min-height:0;margin-top:8px}
+ .finish #station .empty{padding:12px 0 6px}
+ .finish #station .infoCard{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;grid-template-rows:auto auto;flex:1;gap:10px 7px;padding-top:9px;min-width:0}
+ .finish #station .who{grid-row:1;grid-column:1;min-width:0;gap:9px}
+ .finish #station .who>div{line-height:1.3;min-width:0;flex:1}
+ .finish #station .who .portrait{height:39px;width:39px}
+ .finish #station .who strong{font-size:16px;display:block;line-height:1.42}
+ .finish #station .who :is(.activity,.st){font-size:12px}
+ .finish #station .who .st{gap:5px}
+ .finish #station .who .activity{margin-left:6px}
+ .finish #station .who .activity:before{margin-right:6px}
+ .finish #station .openLog{grid-row:1;grid-column:2;min-height:34px;font-size:13px;padding:0 11px;gap:5px}
+ .finish #station .flow{
+  display:grid;grid-template-columns:max-content minmax(0,1fr);row-gap:5px;column-gap:9px;grid-column:1/-1;grid-row:2;
+  padding:8px 0 0;border-top:1px solid var(--rule);min-width:0;min-height:0;line-height:1.55;max-height:218px;overflow:auto
+ }
+ .finish #station .flow label{font-size:12px;line-height:21px}
+ .finish #station .flow p{font-size:14px;line-height:1.55;margin:0;min-width:0}
+ .finish #station .flow .current{font-weight:650}
+ .finish #records{order:6}
+ .finish footer{order:8;padding:2px 0;min-height:42px;column-gap:6px;row-gap:4px;align-items:center}
+ .finish #connection,.finish #footTools button{font-size:12px;gap:5px}
+ .finish #connection{border-color:transparent;background:none;padding:0 2px 0 4px;box-shadow:none;min-height:20px;gap:7px}
+ .finish #footTools button{padding-inline:7px}
+ .finish #footTools{gap:6px}
+ .finish #feedback:not(:empty){width:100%;font-size:12px;text-shadow:0 1px 2px var(--base)}
+ .finish #feedback:empty{display:none}
+ .finish .time .mini-line,.finish .time #weekday{display:none}
+ .finish .top-in nav:has(#badge:not([hidden])) button[data-tab=deliveries] i{display:none}
+ .finish body.wide #studio{margin:0;border:0;border-radius:0;box-shadow:none}
+ .finish body.wide #viewport,.finish body.wide .mapTools{width:min(100vw,calc((100dvh - 60px)*1.5))}
+ /* Keep the same content hierarchy as the eight approved narrow layouts. */
+ [data-layout=aurora] .brand{min-height:59px}
+ [data-layout=orbit] body{--strip:73px}
+ [data-layout=orbit] :is(.brand,.global){align-items:flex-end;padding-bottom:6px}
+ [data-layout=orbit] .top-in nav{order:3;gap:4px;padding:4px 4px 6px;background:var(--plate);border-radius:var(--radius);border:1px solid var(--rule)}
+ [data-layout=orbit] .top-in nav button{min-height:34px}
+ [data-layout=orbit] #counts .stat{display:flex;flex-flow:row wrap;align-items:center;align-content:center;gap:3px;min-height:43px}
+ [data-layout=orbit] #counts .stat strong{order:1;font-size:16px}
+ [data-layout=orbit] #counts .stat span{order:2;font-size:12px}
+ [data-layout=orbit] #counts .stat svg{width:14px}
+ [data-layout=arcade] .brand{min-height:61px}
+ [data-layout=arcade] #counts{gap:4px}
+ [data-layout=blueprint] .top-in nav{order:5;border-top:1px solid var(--rule);padding-top:9px}
+ [data-layout=blueprint] #station .sectionHd{background:color-mix(in srgb,var(--hi) 8%,var(--layer));margin:-12px -14px 0;padding:9px 13px 7px;border-bottom:1px solid var(--rule)}
+ html[data-layout=blueprint] #station #detail{border-top:none;margin-top:0}
+ html[data-layout=alloy] body{--strip:49px;--gap:9px}
+ [data-layout=alloy] .summary{order:0}
+ [data-layout=alloy] #counts{gap:4px}
+ [data-layout=alloy] .top-in nav{gap:5px}
+ [data-layout=alloy] .top-in nav button{min-height:36px}
+ html[data-layout=alloy] #counts .stat{min-height:46px;gap:2px 5px;--face:var(--plate);--low:var(--plate)}
+ [data-layout=mint] .top-in nav{order:3;gap:7px}
+ [data-layout=mint] .brand{position:relative}
+ [data-layout=mint] .brand:before{content:"";height:5px;width:36px;position:absolute;top:-3px;left:3px;border-radius:5px;background:repeating-linear-gradient(90deg,var(--shade) 0 3px,transparent 3px 6px)}
+ [data-layout=neon] :is(.brand,.global){align-items:flex-end;padding-bottom:4px}
+ html[data-back=neon] body{--strip:82px}
+ [data-layout=amber] .top-in nav{gap:4px;margin-bottom:-11px;z-index:1}
+ [data-layout=amber] .top-in nav button{border-radius:var(--key-r) var(--key-r) 0 0}
+ [data-layout=amber] body:not(.wide) #studio{border-top-left-radius:0;border-top-right-radius:0}
+}
+/* Larger views retain a roomy, two-column desk and details area. */
+[data-layout=aurora] #station:before{content:"";position:absolute;inset:0 auto auto 16px;width:52px;height:2px;background:var(--hi);box-shadow:0 0 12px var(--hi)}
+[data-layout=aurora] .brand #logo{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--hi) 35%,transparent))}
+:is([data-layout=orbit],[data-layout=mint]) .who .portrait{border-radius:50%}
+[data-layout=arcade] body:not(.wide) #studio{border:3px solid var(--shade);box-shadow:0 0 0 2px var(--ridge),0 4px var(--shade)}
+[data-layout=arcade] #station{border:2px solid var(--shade);box-shadow:inset 0 0 0 2px var(--rule),0 3px var(--shade)}
+[data-layout=arcade] h1{letter-spacing:.035em}
+[data-layout=blueprint] .stat{min-height:48px}
+[data-layout=alloy] body:not(.wide) #studio{border:3px solid var(--shade);box-shadow:0 0 0 1px var(--ridge),0 4px 0 var(--shade)}
+[data-layout=alloy] #station{margin-top:3px}
+[data-layout=alloy] #stationTitle span:after{display:inline-block;content:"";margin:0 0 1px 10px;width:28px;height:9px;background:repeating-linear-gradient(-59deg,currentColor 0 2.5px,transparent 2.5px 5px)}
+[data-layout=mint] body:not(.wide) #studio{border:4px solid var(--layer);box-shadow:0 0 0 1px var(--ridge),0 3px 0 var(--shade)}
+[data-layout=mint] .mapTools{background:var(--layer)}
+[data-layout=neon] body:not(.wide) #studio{box-shadow:0 0 0 1px var(--ridge),0 0 15px color-mix(in srgb,var(--hi) 27%,transparent)}
+[data-layout=neon] #station{border-left:3px solid var(--hi)}
+[data-layout=amber] #station{box-shadow:0 3px var(--shade),inset 0 0 0 2px var(--plate)}
+@media(min-width:611px){
+ [data-layout=neon] .top,[data-back=arcade] .top{background:color-mix(in srgb,var(--base) 36%,transparent)}
+ [data-layout=blueprint] .summary .sectionHd{border-bottom:1px solid var(--rule);padding-bottom:6px}
+ [data-layout=orbit] nav{padding:5px 6px 7px;border-radius:var(--radius);background:var(--plate)}
+ [data-layout=mint] .top-in nav{order:3}
+ [data-layout=amber] .top-in nav button{border-radius:var(--key-r) var(--key-r) 0 0}
+}
+@media(min-width:611px) and (max-width:850px){
+ .finish .mapTools{gap:7px}
+ .finish .mapTools .groupChip{padding-inline:6px}
+ .finish .mapTools .mapActions .divider{display:none}
+ .finish #counts .stat{padding-left:12px;column-gap:7px}
+ .finish .summary{padding:12px}
+}
+@media(max-width:420px){
+ .finish .mapTools:has(.groupChip:not([hidden])) #reset{display:none}
+ .finish .mapTools #pages{font-size:12px}
+ .finish .mapTools .groupChip{font-size:12px;gap:3px;padding:0 6px}
+ .finish .global #plug{font-size:12px;padding-inline:6px}
+ .finish #station .who .activity{font-size:11px}
+ .finish #station .openLog{padding-inline:9px}
+}
+@media(max-width:375px){
+ .finish .brand{gap:4px}
+ .finish .brand h1{font-size:16px}
+ .finish .brand #logo svg{width:26px}
+ .finish .global .iconBtn{width:29px;height:31px}
+ .finish .global #plug{padding-inline:6px;min-height:31px;margin-left:0}
+ .finish .global #plug i{display:none}
+ .finish .global{gap:5px}
+ .finish .mapTools{padding-inline:6px}
+ .finish .mapTools:has(#pages:not([hidden])) .groupChip i{display:none}
+ .finish .mapTools #scale{width:43px;display:inline-flex}
+ .finish .top-in nav button{gap:3px;font-size:13px}
+ .finish .top-in nav button i svg{width:15px;height:15px}
+ .finish #station{padding-inline:11px}
+ .finish #station .flow p{font-size:13px}
+ .finish #station .flow{column-gap:6px}
+ .finish #station .who{gap:7px}
+ .finish #station .who .portrait{width:34px;height:34px}
+ .finish #station .openLog{padding-inline:7px}
+ .finish #station .openLog svg{width:14px}
+ .finish #footTools button{padding-inline:6px}
+ .finish .mapTools:has(#pages:not([hidden])) :is(.tiny,.groupChip){padding-inline:3px}
+ .finish #pages .tiny,.finish .mapTools .tiny{width:27px}
+}
+@media(max-width:345px){
+ .finish .top-in nav button i{display:none}
+ .finish .top-in nav{gap:4px}
+ .finish .brand #logo svg{width:23px}
+ .finish .brand h1{font-size:15px}
+ .finish #footTools button i{display:none}
+ .finish #footTools button{padding-inline:8px}
+ .finish .mapActions{gap:4px}
+ .finish #station .who .activity{display:none}
+ .finish #station .openLog{font-size:12px}
+}
+@media(max-width:365px){
+ .finish #station .who .activity{display:none}
+}
+@media(max-width:362px){
+ html:not(.finish) .global .primary{margin-left:2px;padding-inline:6px;font-size:12px}
+ html:not(.finish) .global .primary i{display:none}
+ html:not(.finish) .global .iconBtn{width:28px}
+}
+@media(max-width:610px) and (max-height:830px){
+ html.finish body.dock{--gap:8px;padding-top:6px}
+ .finish body.dock #station{padding:10px 12px}
+ .finish body.dock #station .infoCard{gap:8px;padding-top:7px}
+ .finish body.dock #station .flow{padding-top:6px;row-gap:4px}
+ .finish body.dock #station .who .portrait{width:34px;height:34px}
+ .finish body.dock #station .flow p{font-size:13px}
+ .finish body.dock #station .flow .excerpt{-webkit-line-clamp:4}
+ .finish body.dock #station #detail{margin-top:6px}
+ .finish body.dock .mapTools{min-height:42px;padding-block:5px 7px}
+ .finish body.dock #counts .stat{min-height:45px;padding-block:4px}
+}
+@media(max-width:610px) and (max-height:710px){
+ html.finish body.dock{--gap:7px;--strip:40px;padding-top:5px}
+ html.finish body.dock .brand{min-height:40px}
+ html.finish[data-back=neon] body.dock{--strip:55px}
+ .finish body.dock .top-in nav button{min-height:34px}
+ .finish body.dock #station .who .activity{display:none}
+ .finish body.dock #station .flow .excerpt{-webkit-line-clamp:2}
+ .finish body.dock:not(.wide) #studio{width:min(100%,max(290px,48svh))}
+ .finish body.dock #station .infoCard{padding-top:0;gap:6px}
+ .finish body.dock #station .flow{padding-top:5px}
+ .finish body.dock #counts .stat{min-height:43px}
+}
+@media(max-width:610px) and (max-height:625px){
+ html.finish body.dock{--gap:6px}
+ .finish body.dock #station{padding-block:7px}
+ .finish body.dock #station .flow .excerpt{-webkit-line-clamp:2}
+}

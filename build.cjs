@@ -16,13 +16,15 @@ const literalText = (s) => JSON.stringify(s.trim()
   .replaceAll('>', '&gt;').replaceAll("'", '&#39;')).slice(1, -1);
 const favicon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="#14253c"/><path fill="#77eac6" d="M3 4H21V18H3z M9 18h6v2h3v1H6v-1h3z"/><path fill="#15304c" d="M5 6h14v10H5z"/><path fill="#77eac6" d="M8 9h2v3H8z M14 9h2v3h-2zM11 13h2v1h-2z"/></svg>';
 const embedded = {
-  STYLE: compileParts(['shell.css', 'seats.css', 'views.css', 'responsive.css', 'live.css']),
+  STYLE: compileParts(['shell.css', 'seats.css', 'views.css', 'responsive.css', 'live.css',
+    'finishes.css', 'appearance.css', 'layouts.css', 'personalize.css', 'edge-picker.css']),
+  BACKDROPS: read('src/backdrops.svg'),
   ROOM: img.toString('base64'),
   ICO: encodeURIComponent(favicon),
   PARSER: read('src/reader.js'),
   ART: read('src/art.js'),
   APP: compileParts(['floors.js', 'supervisor.js', 'seats.js', 'app.js', 'controls.js']),
-  SOURCE: compileParts(['source.js','panel.js','live.js']),
+  SOURCE: compileParts(['source.js','panel.js','live.js','edge-art.js','edge-picker.js','appearance.js']),
   PROMPT: literalText(read('docs/场景提示词.txt')),
   LICENSE: literalText(read('THIRD_PARTY_NOTICES.txt')),
   VERSION: cfg.version

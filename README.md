@@ -2,17 +2,29 @@
 
 把 Codex 的主会话和子智能体放在同一间像素办公室里。点一下工位就能看任务、公开进展和本轮结果。看板只读，不代发指令，不调用模型。
 
-**[下载 Windows x64 实时版](https://github.com/lytyjrlj051066-debug/PixelOffice/releases/download/v0.8.1/PixelOffice-v0.8.1-win-x64.zip)** · [下载单文件离线版](https://github.com/lytyjrlj051066-debug/PixelOffice/releases/download/v0.8.1/PixelOffice.html) · [SHA-256 校验值](https://github.com/lytyjrlj051066-debug/PixelOffice/releases/download/v0.8.1/SHA256SUMS.txt) · [更新记录](CHANGELOG.md)
+**[下载 Windows x64 实时版](https://github.com/lytyjrlj051066-debug/PixelOffice/releases/download/v0.10.0/PixelOffice-v0.10.0-win-x64.zip)** · [下载单文件离线版](https://github.com/lytyjrlj051066-debug/PixelOffice/releases/download/v0.10.0/PixelOffice.html) · [SHA-256 校验值](https://github.com/lytyjrlj051066-debug/PixelOffice/releases/download/v0.10.0/SHA256SUMS.txt) · [更新记录](CHANGELOG.md)
 
 ![实时页面中，主管在中间汇总项目进度，四个子会话分别在核对数据、整理图片、校对文稿和检查排版](docs/界面预览.png)
 
 上图来自本版实时页面，使用模拟会话。靠窗的 **M01 主管工位** 留给主会话，A01 到 A04 四个工位留给子会话。第五个子会话进入下一层，同组主管继续显示，统计只算一次。
 
+## 个性化
+
+点击标题旁的调色盘，或在「办公室设置」里打开「个性化」。在「界面外观」页可以选择八款布局，分别搭配按键、背景与配色。默认使用**机甲座舱**、切角金属按键和金属仪表背景，背景强度与按键立体感均为 100%。
+
+![个性化窗口的界面外观页，选中机甲座舱，提供八款布局和两个强度滑块](docs/个性化.png)
+
+- 点「预览全貌」查看实际界面，点「返回调整」继续试选。点击「应用」保存当前布局的搭配。再选回这款布局时，会恢复上次应用的设置。
+- 「恢复本款」还原当前布局的配套样式。想用原来的深蓝界面，可选「原版外观」并应用。取消、关闭窗口或按 Esc 会放弃本次试调。
+- 跟随和自由悬浮共用桌面窗口的界面外观。浏览器和离线网页各自在本地保存外观偏好。无法写入时，调整只在本次打开期间有效。
+
 ## 在 Windows 上切换窗口模式
 
 下载实时版 ZIP，按[首次连接和桌面窗口说明](docs/实时连接.md)配置服务并启用 `optional/OfficeDock.exe`。**模式按钮在 Windows 桌面窗口的顶栏**。浏览器和 Codex 内置标签页由各自的宿主管理，没有这条顶栏。
 
-**跟随 Codex** 是默认模式。办公室贴在 Codex 右侧，切到其他应用时隐藏。点「加宽」调整宽度，点「收起」变成像素终端悬浮球。球体固定在 Codex 右边缘，右侧有空位时优先放在窗口外。单击球体或切换聊天可重新展开。
+**跟随 Codex** 是默认模式。办公室只跟随前台的 Codex 主窗口。点「加宽」调整宽度，点「收起」变成贴在 Codex 右侧的圆球。右侧有空位时，圆球优先放在窗口外。单击球体或切换聊天可重新展开。
+
+打开右下角的「运行中」小窗、系统托盘隐藏图标面板或独立弹出菜单时，办公室和圆球都会暂时隐藏。关闭弹窗并回到同一聊天，会恢复原来的展开或收起状态。切到其他应用或最小化 Codex 时也会隐藏。
 
 ![选中跟随 Codex，右边显示加宽和收起](docs/跟随%20Codex.png)
 
@@ -20,22 +32,35 @@
 
 ![选中自由悬浮，中间是拖动手柄，右边可切换置顶和收起](docs/自由悬浮.png)
 
-### 看悬浮球上的人数
+### 自由悬浮的贴边造型
 
-两种模式下点「收起」都会显示同一个像素终端。v0.8.1 去掉了 Windows 11 在球体外侧绘制的灰色圆角方框，保留青色圆环、金色人数标牌和状态图标。单击球体即可展开。跟随球随 Codex 移动。自由悬浮球可以独立拖动，切换聊天时保持收起。下图来自 Windows 跟随模式的实际控件，使用模拟数据展示 3 个活跃子智能体，主任务正在进行。
+在「自由悬浮」模式下点「收起」，**机甲停靠舱**默认贴在屏幕工作区右侧中间，占宽 44 个逻辑像素。按住拖动时变成圆球，松手后贴到最近的左侧或右侧。上下拖动可调高度。单击向屏幕内侧展开，恢复原来的窗口大小。切换聊天仍保持收起。
 
-![像素终端左下角是金色双人标牌，右下角是主任务的状态图标](docs/收起悬浮窗.png)
+在桌面窗口打开「个性化」的「悬浮球」页。选择停靠侧和造型，查看预览后点「应用」。八款造型都保留金色人数标牌和主任务状态。换造型或重启时会保留相对高度。
 
-- **左下角看人数**。统计当前 Codex 本地对话里进行中或待确认的子智能体，跨楼层去重，包含嵌套任务。主管、已完成和已中断的子智能体不计入。无人活跃时显示 `0`，数据不可用时显示短横线。超过 99 时显示 `99+`，鼠标悬停可看完整人数。
-- **右下角看主任务**。波形表示进行中，感叹号表示待确认，对勾表示完成，叉号表示中断，月亮表示空闲，问号表示状态不明。
+![自动贴边已开启，选中右侧机甲停靠舱，下方展示八种造型和各自占宽，使用模拟数据](docs/贴边悬浮球.png)
+
+- 想把圆球停在任意位置，关闭「自动贴边」并应用。点「恢复默认」再应用可重新启用右侧机甲停靠舱。
+- 这些设置只影响自由悬浮。跟随 Codex 时仍使用圆球。浏览器和内置标签页可以预览造型，停靠设置需在桌面窗口里应用。
+
+### 悬浮球上的人数和主任务状态
+
+以下两张图来自 Windows 桌面实际控件，使用同一组模拟数据。主任务正在进行，有 3 个活跃子智能体。
+
+| 自由悬浮 · 机甲停靠舱 | 跟随 Codex · 像素终端 |
+| :---: | :---: |
+| ![机甲停靠舱，右上为任务状态，下方是金色人数标牌](docs/机甲停靠舱.png) | ![像素终端，左下为金色人数标牌，右下为任务状态](docs/收起悬浮窗.png) |
+
+- **金色双人标牌**统计当前 Codex 本地对话里进行中或待确认的子智能体，跨楼层去重，包含嵌套任务。主管、已完成和已中断的子智能体不计入。无人活跃时显示 `0`，数据不可用时显示短横线。超过 99 时显示 `99+`，鼠标悬停可看完整人数。
+- **状态图标**显示主任务进度。波形表示进行中，感叹号表示待确认，对勾表示完成，叉号表示中断，三点或月亮表示空闲，问号表示状态不明。
 - 悬浮球始终跟随当前对话。展开面板里的会话选择和筛选只影响面板。收起后仍可看到人数和状态，不希望在共享屏幕时展示这些信息，可以停止服务，或用「跟随 Codex」模式并切换到其他应用。
 
-从 v0.8.0、v0.7.0、v0.6.0 或 v0.3.2 更新时，请按[升级步骤](docs/实时连接.md)同时更新本机服务、网页和已启用的桌面窗口。
+从 v0.8.1 或更早的公开版升级，可保留本机配对和窗口偏好。请按[升级步骤](docs/实时连接.md)同时更新本机服务、网页和已启用的桌面窗口。
 
 ## 先试试离线版
 
 1. 用桌面版 Chrome 或 Edge 打开下载的 `PixelOffice.html`。页面已内嵌图片和程序，无需环境配置。
-2. 试用时，把 [office-demo.json](https://raw.githubusercontent.com/lytyjrlj051066-debug/PixelOffice/v0.8.1/examples/office-demo.json) 另存为 JSON 文件，拖到办公室里。也可以在解压的 Windows 包内找到 `examples/office-demo.json`。
+2. 试用时，把 [office-demo.json](https://raw.githubusercontent.com/lytyjrlj051066-debug/PixelOffice/v0.10.0/examples/office-demo.json) 另存为 JSON 文件，拖到办公室里。也可以在解压的 Windows 包内找到 `examples/office-demo.json`。
 3. 点第三个工位查看待确认事项，再打开「交付记录」查看第四个工位的结果。点「管理连接」中的「断开」清空本页数据。
 4. 普通 JSON 快照按每层四个工位展示。要看主管工位，请接入包含主会话的 Codex 记录。
 5. 查看自己的记录时，点「接入会话」，选择 `.jsonl` 文件或日期文件夹。Windows 常用目录是 `%USERPROFILE%\.codex\sessions`，自定义 `CODEX_HOME` 时改用其下的 `sessions` 目录。
@@ -66,7 +91,7 @@ Windows 实时版也包含离线网页 `dist/像素办公室.html`。包内没�
 
 - 离线版只读取你选中的文件。实时版在本机 `127.0.0.1:17641` 提供接口，读取绑定的日志目录和本地最近选中的聊天、分栏状态。两种模式均不向外部服务上传会话，不加载远程字体或统计程序。点击外部项目链接时，浏览器会正常访问对应网站。
 - 界面可能显示任务描述、公开进展、会话名称、工作目录末级名称和结果正文。工具命令、原始工具结果和推理记录不作为展示字段。正文仍可能包含隐私，分享屏幕前请断开。
-- 本地浏览器保存显示偏好。实时版另存连接凭据和查看范围。只有点击复制按钮才写入剪贴板。桌面窗口用应用包、窗口位置和前后台状态定位，不截屏，不监听按键。
+- 本地浏览器保存显示偏好。实时版另存连接凭据和查看范围。只有点击复制按钮才写入剪贴板。桌面窗口通过应用包、窗口位置、窗口类型和前后台状态定位并识别弹窗，不截屏，不监听按键，不读取其他窗口的正文。
 - `office.local.json`、`open.html`、`dock/window.local.json` 和 `dock-data` 都是私有数据。生成配置后不要再分享或上传整个应用目录。安全恢复、停止和移除方式见[本机连接说明](docs/实时连接.md)。
 
 ## 工程和许可
@@ -75,4 +100,4 @@ Windows 实时版也包含离线网页 `dist/像素办公室.html`。包内没�
 
 本项目独立实现，参考了 [Workroom](https://github.com/mooi218/workroom) 的任务总览和交付跟踪，以及 [Pixel Office](https://github.com/frankshane/pixel-office) 的工位交互。人物和图标由本地 SVG 绘制，办公室底图由图像生成工具制作。第三方声明中的许可适用于相应的上游内容。原创代码和素材尚未指定开源许可证。
 
-PixelOffice is a local, read-only viewer for Codex sessions and subagents. The optional Windows panel follows Codex or floats independently. Collapse either panel to see a gold badge with the active subagent count and a separate icon for the main task. The UI is in Chinese. To try it offline, open the standalone HTML in a desktop Chromium browser and drop the sample JSON onto the room.
+PixelOffice is a local, read-only viewer for Codex sessions and subagents. The optional Windows panel follows Codex or floats independently. Customize the layout, buttons, and background. The floating panel docks to the right edge by default when collapsed. Choose from eight designs or turn off snapping for a freely movable orb. A gold badge shows active subagents and a separate icon shows the main task status. The UI is in Chinese. To try it offline, open the standalone HTML in a desktop Chromium browser and drop the sample JSON onto the room.

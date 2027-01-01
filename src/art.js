@@ -1,6 +1,10 @@
 'use strict';
 const $=s=>document.getElementById(s), qa=(s,p=document)=>[...p.querySelectorAll(s)];
 const paths={
+ palette:'M12 2a10 10 0 1 0 0 20h1a2 2 0 0 0 1.5-3.4l-.3-.4A1.9 1.9 0 0 1 15.6 15H18a4 4 0 0 0 4-4 10 10 0 0 0-10-9ZM7 13h.2M8 8.6h.2M12.5 6.5h.2M17 9.4h.2',
+ tick:'m5 12 4 4L19 6',
+ eye:'M2 12s3.4-7 10-7 10 7 10 7-3.4 7-10 7S2 12 2 12Zm13 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
+ tune:'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0Zm6 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z',
  office:'M3 21V5h11v16m0-13h7v13M1.5 21h21M6.5 9H7m3 0h.5m-4 4H7m3 0h.5M7 21v-4h3v4m7-9h1m-1 4h1',
  list:'M9 5h12M9 12h12M9 19h12M3 5l1 1 2-2M3 12l1 1 2-2M3 19l1 1 2-2',
  tray:'M3 14 6 4h12l3 10v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5Zm0 0h5l2 3h4l2-3h5M9 8h6m-7 3h8',

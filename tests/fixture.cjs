@@ -34,9 +34,9 @@ function make() {
   fs.appendFileSync(main,event('task_started',{turn_id:turn})+user('检查本机连接')+progress('正在核对记录'));
   let server,port=0,lib;
   const file=path.join(tmp,'本机入口.html');
-  async function start(now=Date.now) {
+  async function start(now=Date.now, page=htmlPath) {
     lib=new Library(config);
-    server=createOffice({config,htmlPath,library:lib,now});
+    server=createOffice({config,htmlPath:page,library:lib,now});
     server.listen(port,HOST);
     await once(server,'listening');port=server.address().port;
     fs.writeFileSync(file,landing(config.secret,port));files.add(file);

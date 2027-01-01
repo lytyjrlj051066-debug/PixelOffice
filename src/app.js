@@ -180,11 +180,18 @@ $('prev').onclick=()=>turnFloor(-1);
 $('next').onclick=()=>turnFloor(1);
 $('alltasks').onclick=()=>view('tasks',$('alltasks').dataset.mode);
 function showModal(type,title,html){
+ if(activeDialog==='appearance'&&type!=='appearance')appearance.dismiss();
+ $('modal').dataset.pane=type;
  activeDialog=type;$('dialogTitle').textContent=title;$('body').innerHTML=html;$('body').scrollTop=0;
  if(!$('modal').open)$('modal').showModal();
  $('close').focus({preventScroll:true})
 }
-function closeModal(){if(activeDialog==='panelLogin')abandonPanel();if($('modal').open)$('modal').close();activeDialog='';delete $('body').dataset.id;$('body').replaceChildren()}
+function closeModal(){
+ if(activeDialog==='panelLogin')abandonPanel();
+ if(activeDialog==='appearance')appearance.dismiss();
+ if($('modal').open)$('modal').close();
+ activeDialog='';delete $('modal').dataset.pane;delete $('body').dataset.id;$('body').replaceChildren();
+}
 $('modal').addEventListener('cancel',e=>{e.preventDefault();closeModal()});
 $('close').onclick=closeModal;
 $('modal').onclick=e=>{if(e.target!==$('modal'))return;const r=$('modal').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeModal()};

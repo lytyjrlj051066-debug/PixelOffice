@@ -8,7 +8,7 @@ using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 namespace PixelOffice {
-internal static class WindowChecks {
+internal static partial class WindowChecks {
     [STAThread]
     public static int Main(string[] args){
         try{
@@ -64,6 +64,8 @@ internal static class WindowChecks {
         Assert(FloatingGeometry.RestoreTab(tab,new Rectangle(0,0,1440,920),120)==new Rectangle(1365,845,75,75),"bottom right folded anchor after DPI change");
         Console.WriteLine("PASS geometry: 1260 move/resize cases, four corners, secondary/removed screen and DPI changes");
         CheckFollowPosition();
+        CheckHostTypes();
+        CheckEdgePreferences(file,folder,preview);
         File.WriteAllText(file,"{}");
         Assert(!WindowSettings.Read(file,out ok).floating&&!ok,"missing required settings");
         File.WriteAllText(file,new string('x',4097));
@@ -98,6 +100,35 @@ internal static class WindowChecks {
         }
         Console.WriteLine("PASS follow orb anchoring: "+cases+" cases, maximized, boundary fit and DPI");
     }
+    static void CheckHostTypes(){
+        // A captionless Chromium main frame, the restored frame and an
+        // ordinary resizable application without an explicit taskbar flag.
+        Assert(Host.MainFrame(0x15070000,0x00240100,false),"maximized main");
+        Assert(Host.MainFrame(0x14070000,0x00240100,false),"restored main");
+        Assert(Host.MainFrame(0x14070000,0x00240108,false),"pinned app window");
+        Assert(!Host.MainFrame(0x14070000,0x00200108,false),"frameless topmost helper outside the taskbar");
+        Assert(Host.MainFrame(0x14cf0000,0x100,false),"standard main");
+        Assert(!Host.MainFrame(0,0,false),"destroyed handle");
+        Assert(!Host.MainFrame(0x14070000,0x00240100,true),"owned dialog");
+        Assert(!Host.MainFrame(0x54070000,0x00240100,false),"child");
+        Assert(!Host.MainFrame(0x94070000,0x00240100,false),"popup with frame bits");
+        Assert(!Host.MainFrame(0x14070000,0x00240188,false),"topmost tool window");
+        Assert(!Host.MainFrame(0x14070000,0x08240100,false),"no-activate auxiliary");
+        Assert(!Host.MainFrame(0x14030000,0x00240100,false),"fixed frameless flyout");
+        Assert(!Host.MainFrame(0x14040000,0x00200108,false),"resizable helper");
+        Assert(!Host.MainFrame(0x94000000,0x00200088,false),"tray overflow");
+        Assert(!Host.InMenu(0)&&!Host.InMenu(3)&&Host.InMenu(4)&&Host.InMenu(8)&&Host.InMenu(17),"menu flags");
+        foreach(double scale in new[]{1.0,1.25,1.5,1.75,2.0,2.5,3.0}){
+            int w=(int)(380*scale),h=(int)(652*scale);
+            Assert(Host.PopupPeer("#32768",64,36,scale),"native menu");
+            Assert(Host.PopupPeer("Chrome_WidgetWin_2",68,36,scale),"Chromium menu");
+            Assert(Host.PopupPeer("Chrome_WidgetWin_1",w,h,scale),"inactive tray popup");
+            Assert(Host.PopupPeer("Chrome_WidgetWin_0",w,h,scale),"secondary widget");
+            Assert(!Host.PopupPeer("Chrome_WidgetWin_1",w,(int)(58*scale),scale),"tiny helper");
+            Assert(!Host.PopupPeer("tooltips_class32",w,h,scale),"other class");
+        }
+        Console.WriteLine("PASS follow host: main frame styles, owned, child, menu, tray, popup and tool windows");
+    }
 }
 
 internal sealed partial class DockForm {
@@ -119,6 +150,44 @@ internal sealed partial class DockForm {
         target.CreateControl();
         InvokeOnClick(target,EventArgs.Empty);
     }
+    void CheckPopupSwitch(){
+        using(var main=new Form())
+        using(var popup=new Form())
+        using(var tool=new Form())
+        using(var owned=new Form()){
+            foreach(var w in new[]{main,popup,tool,owned}){
+                w.StartPosition=FormStartPosition.Manual;
+                w.Bounds=new Rectangle(1528,388,392,652);
+            }
+            popup.FormBorderStyle=FormBorderStyle.None;
+            popup.ShowInTaskbar=false;
+            tool.FormBorderStyle=FormBorderStyle.SizableToolWindow;
+            owned.Owner=main;
+            Expect(Host.IsMainFrame(main.Handle),"ordinary main window should be eligible");
+            foreach(var other in new[]{popup,tool,owned}){
+                Expect(!Host.IsMainFrame(other.Handle),"a secondary window cannot host the dock");
+                foreach(bool foldFirst in new[]{false,true}){
+                    SetFold(foldFirst);
+                    var before=Bounds;
+                    if(foldFirst)Receive("orb 9 work 3");
+                    simulationOn=Host.IsMainFrame(other.Handle);
+                    RefreshFrame(false);
+                    Expect(!active&&state=="standby"&&manualFold==foldFirst,"yield to flyout");
+                    Receive("layout full 9");
+                    Receive("orb 9 work 8");
+                    Expect(state=="standby"&&open.Agents<0,"no stale layout or count while a flyout is up");
+                    simulationOn=Host.IsMainFrame(main.Handle);
+                    RefreshFrame(false);
+                    Expect(active&&state=="standby","wait for fresh layout");
+                    Receive("layout full 9");
+                    Expect(state==(foldFirst?"collapsed":"expanded")&&Bounds==before,"return to same chat");
+                }
+            }
+            SetFold(false);
+            Expect(!Visible&&!main.Visible&&!popup.Visible&&!tool.Visible&&!owned.Visible,"all checks stay hidden");
+        }
+        Console.WriteLine("PASS follow interruption: equal-sized hidden Win32 frames, panel and orb yield, late messages, restore");
+    }
     void CheckStart(){
         settingUp=true;
         var hwnd=Handle;active=true;mode="full";RefreshFrame(true);
@@ -135,6 +204,8 @@ internal sealed partial class DockForm {
     internal void CheckControls(string preview){
         CheckStart();
         Expect(!ShowInTaskbar&&!floating&&followButton.Selected&&!floatButton.Selected&&state=="expanded","default selection");
+        Expect(barLook.Back=="alloy"&&barLook.Keys=="alloy"&&barLook.Depth==100&&barLook.Strength==100,"default appearance");
+        CheckAppearanceMessages();
         var front=Host.GetForegroundWindow();
         Host.Pin(Handle,true);
         Expect(Host.Topmost(Handle)&&!Visible,"topmost on hidden handle");
@@ -143,6 +214,7 @@ internal sealed partial class DockForm {
         if(front==Host.GetForegroundWindow())Console.WriteLine("PASS Win32 pin and release on hidden handle without focus change");
         ClickButton(resize);Expect(large&&Width==496&&resize.Text=="还原","wide");
         Receive("layout full 9");
+        CheckPopupSwitch();
         ClickButton(fold);
         Expect(manualFold&&Width==60&&Height==60&&open.Bounds==ClientRectangle&&open.Orb,"follow orb");
         Expect(Region!=null&&!Region.IsVisible(0,0)&&Region.IsVisible(14,49)&&Region.IsVisible(50,49),"follow hit area");
@@ -167,6 +239,7 @@ internal sealed partial class DockForm {
         ClickButton(floatButton);Expect(ShowInTaskbar&&floating&&floatButton.Selected&&!followButton.Selected&&pinButton.Selected,"floating selection");
         CheckFrame(false);
         ClickButton(pinButton);Expect(!prefs.pinned&&!pinButton.Selected&&pinButton.Text=="置顶","pin");
+        Expect(EdgeMessage("edge set 0 right bay"),"free round orb option");
         ClickButton(fold);Expect(manualFold&&Width==60&&Height==60&&open.Bounds==ClientRectangle,"floating fold");
         CheckFrame(true);
         RecreateHandle();
@@ -197,8 +270,12 @@ internal sealed partial class DockForm {
                     if(floating)Expect(grip.Width>=Px(14)&&grip.Right<=action.Left,name+" grip");
                     foreach(var b in new[]{followButton,floatButton,action,fold}){
                         var ink=TextRenderer.MeasureText(b.Text,b.Font,new Size(5000,5000),TextFormatFlags.SingleLine|TextFormatFlags.NoPadding);
-                        Expect(ink.Width<=b.Width-2&&ink.Height<=b.Height,name+" clipped "+b.Text+" "+ink+" vs "+b.Size);
+                        if(logical>=385)Expect(b.ShowGlyph,name+" missing icon "+b.Text+" label "+ink.Width+" / "+b.Width);
+                        int glyph=b.ShowGlyph?Px(14)+Px(3)+Px(6):Px(4);
+                        Expect(ink.Width<=b.Width-glyph&&ink.Height<=b.Height-Px(6),name+" clipped "+b.Text+" "+ink+" vs "+b.Size);
                     }
+                    Expect(followButton.ShowGlyph==floatButton.ShowGlyph&&action.ShowGlyph==fold.ShowGlyph,name+" unmatched icons");
+                    if(dpi==144&&logical==385)CheckFinishes(preview);
                     if(preview!=null&&((dpi==96&&(logical==336||logical==385||logical==404))||(logical==385&&(dpi==144||dpi==192))))PaintBar(Path.Combine(preview,name+".png"),false);
                 }
             }
@@ -216,6 +293,13 @@ internal sealed partial class DockForm {
                 ClientSize=new Size(Px(AgentOrb.Side),Px(AgentOrb.Side));LayoutChildren(true);
                 string name=(floating?"floating":"follow")+"-tab"+(dpi==96?"":"-"+dpi)+".png";
                 var image=PaintBar(preview==null?null:Path.Combine(preview,name),true);
+                if(dpi==144){
+                    foreach(string skin in skinNames){
+                        SetAppearance("appearance "+skin+" "+skin+" 140 125");
+                        Expect(System.Linq.Enumerable.SequenceEqual(image,PaintBar(null,true)),"theme must not change the orb "+skin);
+                    }
+                    SetAppearance("appearance alloy alloy 100 100");
+                }
                 if(!floating)followImages.Add(dpi,image);
                 else Expect(System.Linq.Enumerable.SequenceEqual(followImages[dpi],image),"mismatched orb at "+dpi);
                 if(preview!=null&&dpi==144){
@@ -230,6 +314,46 @@ internal sealed partial class DockForm {
         Expect(!Visible,"background checks cannot show windows");
         Console.WriteLine("PASS matched attached and free control bitmaps including the window region at 7 DPIs");
         Console.WriteLine("PASS actual buttons: follow, width, switch, pin, collapse, tab drag, expand, 112 layouts");
+    }
+    static readonly string[] skinNames={"aurora","orbit","arcade","blueprint","alloy","mint","neon","amber","classic"};
+    void CheckAppearanceMessages(){
+        var initial=barLook;
+        foreach(string invalid in new[]{
+            null,"","appearance","appearance x amber 20 70","appearance orbit x 100 50",
+            "appearance Classic classic 120 100","appearance classic amber 100 100","appearance alloy classic 100 100",
+            "appearance neon neon 0 126","appearance mint mint 141 125","appearance mint mint 10 -1",
+            "appearance mint mint +1 100","appearance mint mint 0.5 125","appearance mint mint 010 20",
+            "appearance mint mint 0 0\n","appearance  mint mint 0 0","appearance mint mint 0 0 extra",
+            "appearance mint mint 0 １２","appearance orbit neon 0 2\0","appearance "+new string('x',400)
+        })Expect(!SetAppearance(invalid)&&barLook==initial,"invalid theme message");
+        Expect(SetAppearance("appearance blueprint blueprint 140 125")&&barLook.Depth==140&&barLook.Strength==125,"maximum values");
+        Expect(SetAppearance("appearance aurora amber 0 0")&&barLook.Depth==0&&barLook.Strength==0,"minimum values");
+        Expect(SetAppearance("appearance alloy alloy 100 100")&&!File.Exists(settingsFile),"no theme writes to window settings");
+        Console.WriteLine("PASS strict appearance message validation and limits");
+    }
+    void CheckFinishes(string preview){
+        var original=Bounds;
+        var pageRect=hint.Bounds;
+        string modeName=floating?"floating":"follow";
+        var seen=new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal);
+        foreach(string keys in skinNames)foreach(string back in skinNames){
+            if((keys=="classic")!=(back=="classic"))continue;
+            Expect(SetAppearance("appearance "+keys+" "+back+" 100 100"),"valid theme "+keys+"/"+back);
+            Expect(barLook.Keys==keys&&barLook.Back==back&&barLook==fold.Look&&barLook==followButton.Look,"applied style");
+            Expect(Bounds==original&&hint.Bounds==pageRect&&!Visible,"preview must not reposition or show the window");
+            string name=modeName+"-style-"+keys+"-144.png";
+            var image=PaintBar(preview!=null&&keys==back?Path.Combine(preview,name):null,false);
+            Expect(seen.Add(Convert.ToBase64String(image)),"indistinguishable native style "+keys+"/"+back);
+            if(keys==back&&!barLook.Classic){
+                SetAppearance("appearance "+keys+" "+back+" 0 100");
+                Expect(!System.Linq.Enumerable.SequenceEqual(image,PaintBar(null,false)),keys+" depth");
+                SetAppearance("appearance "+keys+" "+back+" 100 0");
+                Expect(!System.Linq.Enumerable.SequenceEqual(image,PaintBar(null,false)),back+" intensity");
+            }
+        }
+        SetAppearance("appearance alloy alloy 100 100");
+        Expect(seen.Count==65,"missing appearance combinations");
+        Console.WriteLine("PASS "+modeName+" bar: 64 mixed styles, classic, depth and background intensity");
     }
     void CheckOrb(string preview){
         Expect(open.Orb&&Region!=null&&Region.IsVisible(30,30)&&Region.IsVisible(12,49)&&Region.IsVisible(50,49),"native click target");

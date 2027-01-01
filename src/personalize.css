@@ -1,0 +1,124 @@
+/* The editor stays usable in a short, resizable sidecar. Only the middle
+   scrolls, and Preview leaves the real window (with the real task) in place. */
+#personalize svg{stroke-width:1.95}
+#modal .appearanceLink{margin:0 0 5px;min-height:68px}
+#modal .appearanceLink>span{flex:1;min-width:0}
+#modal .appearanceLink small{overflow-wrap:anywhere}
+#modal[data-pane=appearance]{
+ --paper:var(--plate,#101e33);--tone-ink:var(--ink,#e6f0fe);--accent:var(--hi,#77eac6);--accent-ink:var(--on,#103139);--rail:var(--ridge,#43617e);--rim:var(--rule,#314963);
+ width:min(526px,calc(100vw - 20px));max-height:min(96dvh,840px);
+ border-radius:16px;border-color:var(--rail);color:var(--tone-ink);font-size:14px;
+ background:var(--card);box-shadow:0 18px 70px #06102177,0 0 0 1px #fff1 inset
+}
+#modal[data-pane=appearance]::backdrop{background:#0813249c;backdrop-filter:blur(5px)}
+#modal[data-pane=appearance] .modalTop{padding:14px 19px;flex:none;gap:10px}
+#modal[data-pane=appearance] #dialogTitle{font-size:19px;font-weight:800;gap:9px}
+#modal[data-pane=appearance] #dialogTitle svg{width:22px;height:22px;color:var(--accent)}
+#modal[data-pane=appearance] #close{height:32px;width:32px}
+#modal[data-pane=appearance] #body{padding:15px 19px 13px;min-height:0;overscroll-behavior:contain}
+.lookIntro,.lookIntro b,.lookSelects,.lookExtras,#lookActions{display:flex;align-items:center;justify-content:space-between;gap:9px}
+.lookIntro{line-height:24px}
+.lookIntro b{gap:6px;font-size:15px;font-weight:750}
+.lookIntro b svg{width:17px;height:17px;color:var(--accent)}
+#lookLabel{color:var(--accent);font-size:13px;font-weight:700}
+.lookGrid{margin-top:11px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.lookTile{position:relative;display:flex;flex-direction:column;padding:3px 3px 6px;gap:6px;line-height:1.3;min-width:0;
+ background:var(--paper);border:1px solid var(--rim);border-radius:11px;color:var(--tone-ink);font-size:13px;font-weight:600}
+.lookTile[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--paper));box-shadow:0 0 0 1px var(--accent)}
+.lookTile[aria-pressed=true] .lookName{font-weight:800;color:var(--accent)}
+.lookTile .checkMark{position:absolute;display:none;align-items:center;justify-content:center;height:19px;width:19px;right:0;top:0;color:var(--accent-ink);background:var(--accent);border-radius:50%;box-shadow:0 0 0 2px var(--card)}
+.lookTile[aria-pressed=true] .checkMark{display:flex}
+.lookTile .checkMark svg{width:14px;height:14px;stroke-width:3.4}
+.lookTile:hover{border-color:var(--accent);transform:translateY(-1px)}
+.lookTile .swatch{position:relative;display:block;overflow:hidden;isolation:isolate;pointer-events:none;border-radius:7px;width:100%;height:54px;background:var(--base);color:var(--ink)}
+.sampleFrame{position:absolute;inset:0;overflow:hidden}
+.swatch .sampleFrame{--height:100%}
+.swatch .sampleKeys{display:flex;align-items:center;gap:5px;position:absolute;inset:auto 8% 12%;height:26%}
+.sampleKeys b{display:grid;place-items:center;width:39%;height:100%;border-radius:var(--key-r);background:linear-gradient(var(--kw),var(--kd));outline:1px solid var(--ridge);box-shadow:0 2px 0 var(--shade),0 4px 6px #17263730}
+.sampleKeys b:first-child{width:60%;background:linear-gradient(var(--hi),var(--hi2));outline-color:var(--hi);color:var(--on)}
+.sampleKeys b:before{content:"";display:block;height:2px;border-radius:1px;min-width:5px;width:46%;background:currentColor;opacity:.88}
+.swatch[data-keys=alloy] .sampleKeys b{clip-path:polygon(3px 0,100% 0,100% calc(100% - 3px),calc(100% - 3px) 100%,0 100%,0 3px);border-radius:0}
+.swatch[data-keys=arcade] .sampleKeys b{border-radius:1px}
+#customizeLook{border-top:1px solid var(--rim);margin-top:17px;padding-top:13px}
+#lookReset,#lookClassic,#lookDefault{padding:5px 8px;gap:4px;font-size:12px;min-height:30px;line-height:1.4}
+#lookReset svg{width:14px;height:14px}
+#lookSample{margin-top:10px;position:relative;height:98px;isolation:isolate;background:var(--base);border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px var(--rim)}
+#lookSample{--strength:inherit;--depth:inherit}
+#lookSample .sampleFrame{--height:154px}
+.liveKeys{position:absolute;inset:auto 10px 12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.liveKeys .keySample{display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;min-height:34px}
+.liveKeys .keySample svg{width:16px;height:16px}
+.lookSelects{gap:12px;margin-top:14px}
+.choice{min-width:0;flex:1}
+.choice,.dial label{font-size:13px;font-weight:600}
+.choice>span{display:block;position:relative;margin-top:6px}
+.choice select{
+ width:100%;height:38px;padding:0 30px 0 11px;border:1px solid var(--rail);
+ border-radius:8px;background:var(--paper);font-size:14px;font-weight:650;color:var(--tone-ink);cursor:pointer
+}
+.choice select+svg{position:absolute;width:16px;height:16px;right:9px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--muted)}
+.choice select:focus-visible,.dial input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dial{display:grid;grid-template-columns:1fr auto;align-items:center;margin-top:12px;gap:0 10px}
+.dial output{font:700 14px/1.2 var(--mono);color:var(--accent)}
+.dial input{grid-column:1/-1;width:100%;margin:0;min-width:0;cursor:pointer;background:transparent;height:25px;border-radius:4px;accent-color:var(--accent)}
+.dial input::-webkit-slider-runnable-track{height:6px;border-radius:12px;background:linear-gradient(to right,var(--accent) var(--fill),var(--rim) var(--fill))}
+.dial input::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 1px var(--accent),0 2px 5px #0003;border:2px solid var(--card);margin-top:-5px}
+html .dial input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.dial input::-moz-range-track{height:6px;border-radius:12px;background:linear-gradient(to right,var(--accent) var(--fill),var(--rim) var(--fill))}
+.dial input::-moz-range-thumb{height:13px;width:13px;border-radius:50%;background:var(--accent);border:2px solid var(--card)}
+.lookExtras{margin:10px 0 2px;padding-top:11px;border-top:1px solid var(--rim)}
+#lookClassic[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-radius:6px}
+#body #classicNote{padding:14px 3px 2px;font-size:13px;color:var(--muted)}
+#lookActions{background:var(--paper);padding:13px 19px 16px;border-top:1px solid var(--rim);flex:none;display:flex;flex-wrap:wrap;gap:9px}
+#lookActions button{min-height:39px;padding-inline:15px;gap:6px;font-size:14px;line-height:1.2}
+#lookActions button svg{width:17px;height:17px}
+#lookActions #lookPeek{margin-right:auto}
+#lookStorage{width:100%;font-size:12px;color:var(--amber)}
+#modal[data-pane=appearance].lookPeek{margin:auto auto 9px;width:min(410px,calc(100vw - 18px));border-radius:12px}
+#modal[data-pane=appearance].lookPeek .modalTop,#modal[data-pane=appearance].lookPeek #body{display:none}
+#modal[data-pane=appearance].lookPeek::backdrop{backdrop-filter:none;background:transparent}
+#modal.lookPeek #lookActions{border:none;padding:9px 10px 12px}
+@media(max-width:440px){
+ #modal[data-pane=appearance] .modalTop{padding:9px 13px}
+ #modal[data-pane=appearance] #body{padding:12px 13px}
+ #modal[data-pane=appearance] #dialogTitle{font-size:17px}
+ .lookIntro b{font-size:14px}
+ .lookGrid{gap:8px;margin-top:8px}
+ .lookTile{font-size:12px;gap:5px;padding-bottom:5px}
+ .lookTile .swatch{height:44px}
+ #customizeLook{margin-top:13px;padding-top:10px}
+ #lookSample{height:82px;margin-top:8px}
+ #lookSample .sampleFrame{--height:130px}
+ .liveKeys{inset:auto 7px 10px;gap:5px}
+ .liveKeys .keySample{min-height:32px;font-size:12px;gap:4px}
+ .liveKeys .keySample svg{width:15px;height:15px}
+ .lookSelects{gap:10px;margin-top:11px}
+ .choice select{padding-left:9px;height:35px;font-size:13px}
+ .dial{margin-top:9px}
+ #lookActions{padding:10px 13px 13px;gap:7px}
+ #lookActions button{min-height:36px;padding:0 11px;font-size:13px}
+}
+@media(max-width:360px){
+ .lookGrid{gap:6px}
+ .lookTile{font-size:11.5px}
+ .lookTile .swatch{height:39px}
+ .liveKeys .keySample svg{display:none}
+ #lookActions button{padding-inline:9px;gap:4px}
+ #lookReset,#lookClassic,#lookDefault{padding-inline:7px}
+ #lookActions button svg{height:15px;width:15px}
+}
+@media(max-height:670px){
+ #modal[data-pane=appearance] .modalTop{padding-block:7px}
+ #modal[data-pane=appearance] #body{padding-block:9px}
+ #lookSample{height:66px}
+ #lookSample .sampleFrame{--height:108px}
+ .lookTile .swatch{height:34px}
+ .dial{margin-top:6px}
+ .lookExtras{margin-top:6px;padding-top:8px}
+ #lookActions{padding-block:9px 11px}
+}
+@media(pointer:coarse){
+ .dial input{height:36px}
+ #lookActions button,.choice select{min-height:44px}
+ .choice select{font-size:16px}
+}

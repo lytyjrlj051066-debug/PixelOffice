@@ -11,6 +11,8 @@
 <style>%%STYLE%%</style>
 </head>
 <body>
+%%BACKDROPS%%
+<div class="backdropArt" id="officeArt" aria-hidden="true" hidden></div>
 <header class="top"><div class="frame top-in">
  <div class="brand"><div id="logo"></div><h1>像素办公室</h1></div>
  <nav aria-label="主视图">
@@ -19,6 +21,7 @@
   <button data-tab="deliveries"><i data-i="tray"></i>交付记录<span id="badge" hidden></span></button>
  </nav>
  <div class="global"><button id="muter" class="iconBtn" title="开启提示音" aria-label="开启提示音"><i data-i="muted"></i></button>
+ <button class="iconBtn" id="personalize" aria-label="个性化" title="个性化" aria-haspopup="dialog"><i data-i="palette"></i></button>
  <button class="iconBtn" id="settings" aria-label="显示设置" title="显示设置"><i data-i="settings"></i></button><span class="divider"></span>
  <button id="plug" class="primary"><i data-i="plug"></i><span>接入会话</span></button></div>
 </div></header>
@@ -69,6 +72,12 @@
 <dialog id="modal" aria-labelledby="dialogTitle">
  <div class="modalTop"><h2 id="dialogTitle"></h2><button class="iconBtn" id="close" aria-label="关闭对话框"><i data-i="x"></i></button></div>
  <div id="body"></div>
+ <div id="lookActions" hidden>
+  <span id="lookStorage" role="status" hidden></span>
+  <button id="lookPeek" aria-pressed="false"></button>
+  <button id="lookCancel">取消</button>
+  <button id="lookApply" class="primary"><i data-i="tick"></i>应用</button>
+ </div>
 </dialog>
 <input hidden type="file" multiple id="logFiles" accept=".jsonl,.json">
 <input hidden type="file" id="fileTree" webkitdirectory multiple>

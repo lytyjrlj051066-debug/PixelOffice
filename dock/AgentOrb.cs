@@ -97,7 +97,7 @@ internal static class AgentOrb {
         Spark(g,11,23,3);Spark(g,50,12,blink?2:4);
         g.Restore(save);
     }
-    static void Letter(Graphics g,string text,RectangleF rect,Color color){
+    internal static void Letter(Graphics g,string text,RectangleF rect,Color color){
         using(var shape=new GraphicsPath())
         using(var font=new FontFamily("Segoe UI"))
         using(var brush=new SolidBrush(color)){
@@ -171,15 +171,19 @@ internal sealed partial class DockForm {
     DateTime lastBall=DateTime.MinValue;
     Size cutoutSize;
     int cutoutDigits;
+    string cutoutStyle;
+    bool cutoutLeft;
     void UpdateBallRegion(){
         if(!open.Orb){
             if(Region!=null)Region=null;
-            cutoutSize=Size.Empty;cutoutDigits=0;return;
+            cutoutSize=Size.Empty;cutoutStyle=null;cutoutDigits=0;return;
         }
-        int digits=AgentOrb.Layout(open.Agents);
-        if(ClientSize==cutoutSize&&cutoutDigits==digits&&Region!=null)return;
-        cutoutSize=ClientSize;cutoutDigits=digits;
-        Region=AgentOrb.Outline(cutoutSize,open.Agents);
+        int digits=open.EdgeKey==null?AgentOrb.Layout(open.Agents):0;
+        if(ClientSize==cutoutSize&&cutoutDigits==digits&&cutoutStyle==open.EdgeKey&&
+           cutoutLeft==open.EdgeLeft&&Region!=null)return;
+        cutoutSize=ClientSize;cutoutDigits=digits;cutoutStyle=open.EdgeKey;cutoutLeft=open.EdgeLeft;
+        Region=cutoutStyle==null?AgentOrb.Outline(cutoutSize,open.Agents):
+            EdgeArt.Outline(cutoutSize,cutoutStyle,cutoutLeft);
     }
     void SetBallHint(){
         string status;
@@ -194,7 +198,9 @@ internal sealed partial class DockForm {
         var count=open.Agents<0?"活跃子智能体数量暂不可用":"活跃子智能体 "+open.Agents+" 个（不含主管）";
         string text="当前对话 · "+status+"，"+count;
         open.AccessibleName="像素办公室，"+text;
-        open.AccessibleDescription=floating?"单击展开，拖动移动悬浮球":"跟随 Codex，单击展开像素办公室";
+        open.AccessibleDescription=!floating?"跟随 Codex，单击展开像素办公室":
+            prefs.edgeOff?"单击展开，拖动移动悬浮球":
+            "贴在屏幕"+(prefs.edgeLeft?"左":"右")+"侧，单击展开，拖动后就近贴边";
         tips.SetToolTip(open,text+Environment.NewLine+open.AccessibleDescription);
     }
     void UpdateBall(string kind,int count){

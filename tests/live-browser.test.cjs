@@ -61,7 +61,10 @@ const {approvePanel}=require('../bridge/http.cjs');
     assert(ok,'layout '+width);
     const visible=await page.evaluate(()=>{
      const ex=document.querySelector('.flow .excerpt').getBoundingClientRect(), area=document.querySelector('.flow').getBoundingClientRect(),btn=document.querySelector('.openLog').getBoundingClientRect();
-     return [ex.height>18&&ex.top+19<=area.bottom&&ex.bottom<=btn.top+1&&ex.bottom<=area.bottom+1,ex.height,area.bottom-ex.top,btn.top-ex.bottom];
+     // The compact inspector places the detail action beside the avatar.
+     // Both arrangements must leave the entire visible excerpt unobstructed.
+     const separate=btn.top>=ex.bottom-1||btn.bottom<=area.top+1;
+     return [btn.width>0&&btn.height>0&&separate&&ex.height>18&&ex.top>=area.top-1&&ex.bottom<=area.bottom+1,ex.height,area.bottom-ex.top,btn.top-ex.bottom];
     });
     assert(visible[0],'progress '+width+' '+JSON.stringify(visible));
     if(width===390)await shot('test-narrow');

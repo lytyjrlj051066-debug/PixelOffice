@@ -1,0 +1,74 @@
+/* Palette tokens and the eight vector backdrops. A chip and the office use the same artwork. */
+.finish[data-back=aurora]{
+ --base:#0c2240;--aura:#13737f;--shine:#204b8e;--layer:#163551;--plate:#0f2945;--ink:#f0fbff;--sub:#c0d9eb;
+ --hi:#69fbe0;--hi2:#3ed9cd;--on:#052d3e;--kw:#2b526f;--kd:#1c3b5d;--ridge:#5a8aa3;--shade:#061935;
+ --rule:#35637b;--ok:#64f4cb;--hold:#ffd079;--done:#84c3ff;--stop:#ff92a0;--medal:#ffd378;--sky:#43e9e3;--height:185px;
+}
+.finish[data-back=orbit]{
+ --base:#241e50;--aura:#564197;--shine:#334fa3;--layer:#352c63;--plate:#26234e;--ink:#fffaff;--sub:#dbd6f5;
+ --hi:#e7ccff;--hi2:#beafff;--on:#342361;--kw:#63539b;--kd:#423773;--ridge:#a492dd;--shade:#190e40;
+ --rule:#7167a2;--ok:#70efda;--hold:#ffd68c;--done:#a8caff;--stop:#ffabc7;--medal:#ffe2a8;--sky:#baa5ff;--height:201px;
+}
+.finish[data-back=arcade]{
+ --base:#282153;--aura:#8751ac;--shine:#4d4083;--layer:#423369;--plate:#2f275a;--ink:#fffbdd;--sub:#e1d9ff;
+ --hi:#ffdc69;--hi2:#ffb63d;--on:#3a2141;--kw:#6959a5;--kd:#524184;--ridge:#a797d9;--shade:#160f39;
+ --rule:#7262a1;--ok:#66f0c4;--hold:#ffde67;--done:#94d5ff;--stop:#ff929d;--medal:#ffdb67;--sky:#dd90ff;--height:189px;
+}
+.finish[data-back=blueprint]{
+ --base:#d9eafc;--aura:#f0faff;--shine:#aed4ff;--layer:#f8fbff;--plate:#f0f7ff;--ink:#132e58;--sub:#395e8b;
+ --hi:#2568f4;--hi2:#114dcb;--on:#fff;--kw:#fff;--kd:#e1efff;--ridge:#82a9df;--shade:#82a5cb;
+ --rule:#a6c1e6;--ok:#007766;--hold:#9c5100;--done:#1653d0;--stop:#ba2646;--medal:#1852be;--sky:#2974e9;--height:210px;
+}
+.finish[data-back=alloy]{
+ --base:#1c293b;--aura:#44566a;--shine:#253951;--layer:#2d3d4e;--plate:#202e3f;--ink:#f4f8ff;--sub:#c3d2dd;
+ --hi:#ffce5d;--hi2:#ff9819;--on:#34220b;--kw:#4d5f74;--kd:#304257;--ridge:#8999a9;--shade:#0d1623;
+ --rule:#58697b;--ok:#86f7bd;--hold:#ffca53;--done:#87c8ff;--stop:#ff9086;--medal:#ffc64f;--sky:#efbb66;--height:194px;
+}
+.finish[data-back=mint]{
+ --base:#b8e3db;--aura:#eaffec;--shine:#b3efea;--layer:#f4fff9;--plate:#e2f9f5;--ink:#103f49;--sub:#36606a;
+ --hi:#097d76;--hi2:#055b64;--on:#fff;--kw:#fafff8;--kd:#e6fff6;--ridge:#6db6ae;--shade:#72b1ab;
+ --rule:#98ccc2;--ok:#006c59;--hold:#995000;--done:#2958bb;--stop:#be3455;--medal:#006c65;--sky:#1c8a89;--height:181px;
+}
+.finish[data-back=neon]{
+ --base:#1b1945;--aura:#692b87;--shine:#322781;--layer:#38245f;--plate:#241d4a;--ink:#fff5ff;--sub:#e8cef7;
+ --hi:#ffadd7;--hi2:#ff72b1;--on:#38123b;--kw:#492b75;--kd:#2c214d;--ridge:#aa6cd6;--shade:#180d33;
+ --rule:#8553a7;--ok:#5ff7ed;--hold:#ffd873;--done:#91ceff;--stop:#ff89af;--medal:#ffc183;--sky:#ee73ff;--height:190px;
+}
+.finish[data-back=amber]{
+ --base:#e9ddc4;--aura:#fbecd5;--shine:#f8cb91;--layer:#fff8e7;--plate:#fbf0d9;--ink:#3d312f;--sub:#695440;
+ --hi:#c24417;--hi2:#9f330f;--on:#fff9ea;--kw:#fffdf0;--kd:#f5e7cc;--ridge:#b59c7a;--shade:#ab8e70;
+ --rule:#ceb794;--ok:#066851;--hold:#945200;--done:#215aa0;--stop:#ad3443;--medal:#ac3912;--sky:#b57437;--height:183px;
+}
+.finish{
+ --depth:1;--strength:1;--radius:15px;--key-r:9px;--key-y:3px;
+}
+.finish[data-keys=orbit]{--radius:21px;--key-r:30px;--key-y:2px}
+.finish[data-keys=arcade]{--radius:5px;--key-r:4px;--key-y:4px}
+.finish[data-keys=blueprint]{--radius:12px;--key-r:7px;--key-y:2px}
+.finish[data-keys=alloy]{--radius:5px;--key-r:3px;--key-y:3px}
+.finish[data-keys=mint]{--radius:23px;--key-r:18px;--key-y:4px}
+.finish[data-keys=neon]{--radius:13px;--key-r:8px;--key-y:2px}
+.finish[data-keys=amber]{--radius:10px;--key-r:6px;--key-y:4px}
+
+.backdropArt{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse 86% 34% at 10% 2%,var(--aura),transparent),radial-gradient(ellipse 84% 45% at 110% 20%,var(--shine),transparent),radial-gradient(ellipse 80% 38% at 80% 108%,var(--aura),transparent),var(--base);opacity:min(1,var(--strength))}
+.backdropArt>svg{position:absolute;display:block;top:0;left:0;width:100%;height:var(--height);opacity:min(1,calc(.93 * var(--strength)))}
+.backdropArt>svg+svg{top:auto;bottom:0;transform:rotate(180deg);opacity:min(.73,calc(.48 * var(--strength)))}
+.backdropArt::before,.backdropArt::after{content:"";position:absolute;inset:0;pointer-events:none}
+.finish[data-back=aurora]>:is(body,.sampleFrame)>.backdropArt::before{background:linear-gradient(117deg,transparent 15%,#5df5fa23 19%,transparent 31% 70%,#3cedce19 77%,transparent 90%),radial-gradient(#86e8fe42 .85px,transparent 1px) 2px 1px/13px 13px}
+.finish[data-back=orbit]>:is(body,.sampleFrame)>.backdropArt{background:radial-gradient(ellipse at 92% 5%,#8259d9,transparent 40%),radial-gradient(ellipse at 2% 35%,#254da5,transparent 46%),radial-gradient(ellipse at 88% 105%,#683499,transparent 39%),#231d52}
+.finish[data-back=orbit]>:is(body,.sampleFrame)>.backdropArt::before{background:radial-gradient(#f5eeff9c 1px,transparent 1.3px) 6px 3px/59px 57px,radial-gradient(#c9b4ffac 1px,transparent 1.3px) 0 4px/41px 48px}
+.finish[data-back=arcade]>:is(body,.sampleFrame)>.backdropArt{background:linear-gradient(180deg,#513ea1 0,#a65ac8 33px,#fc91a8 68px,#29235b 163px,#241847 78%,#5e4697)}
+.finish[data-back=arcade]>:is(body,.sampleFrame)>.backdropArt::after{background:linear-gradient(0deg,#1f145816 50%,transparent 50%) 0 0/100% 4px}
+.finish[data-back=arcade]>:is(body,.sampleFrame)>.backdropArt>svg+svg{transform:none;opacity:.32}
+.finish[data-back=blueprint]>:is(body,.sampleFrame)>.backdropArt::before,.finish[data-back=aurora]>:is(body,.sampleFrame)>.backdropArt::after{background:linear-gradient(90deg,var(--sky) .7px,transparent 1px) 0 0/21px 21px,linear-gradient(0deg,var(--sky) .7px,transparent 1px) 0 0/21px 21px;opacity:.19}
+.finish[data-back=aurora]>:is(body,.sampleFrame)>.backdropArt::after{opacity:.075;background-size:26px 26px}
+.finish[data-back=blueprint]>:is(body,.sampleFrame)>.backdropArt>svg{opacity:min(1,calc(.53 * var(--strength)))}
+.finish[data-back=alloy]>:is(body,.sampleFrame)>.backdropArt::before{background:repeating-linear-gradient(122deg,#1c273550 0 4px,transparent 4px 8px),linear-gradient(90deg,#ffba3f50,transparent 10px 98%,#ffac2770)}
+.finish[data-back=alloy]>:is(body,.sampleFrame)>.backdropArt::after{background:repeating-linear-gradient(110deg,#ffbd56 0 4px,#202833 4px 8px) left 0 top 79%/6px 90px no-repeat,repeating-linear-gradient(110deg,#ffbd56 0 4px,#202833 4px 8px) right 0 top 79%/6px 90px no-repeat}
+.finish[data-back=mint]>:is(body,.sampleFrame)>.backdropArt::before{background:radial-gradient(#07816c35 1px,transparent 1.3px) 0 0/13px 13px}
+.finish[data-back=neon]>:is(body,.sampleFrame)>.backdropArt{background:linear-gradient(#351c6c 0,#8b3686 55px,#301d56 164px,#201948 70%,#663678)}
+.finish[data-back=neon]>:is(body,.sampleFrame)>.backdropArt::after{top:auto;height:200px;background:linear-gradient(90deg,#ff8fa957 1px,transparent 1px) 0 0/27px 26px,linear-gradient(0deg,#ffb6e054 1px,transparent 1px) 0 0/27px 26px;transform:perspective(140px) rotateX(52deg) scale(1.25);transform-origin:bottom}
+.finish[data-back=neon]>:is(body,.sampleFrame)>.backdropArt>svg+svg{display:none}
+.finish[data-back=amber]>:is(body,.sampleFrame)>.backdropArt::before{background:radial-gradient(#94603340 1px,transparent 1.1px) 0 0/5px 5px}
+.finish[data-back=amber]>:is(body,.sampleFrame)>.backdropArt>svg{opacity:min(1,calc(.4 * var(--strength)))}
+.finish[data-back=amber]>:is(body,.sampleFrame)>.backdropArt>svg+svg{opacity:min(1,calc(.23 * var(--strength)))}

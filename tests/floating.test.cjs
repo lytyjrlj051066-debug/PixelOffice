@@ -91,8 +91,16 @@ async function stop(){
   db.chat(test.fresh());
   await waitFor(s=>s.switches>before&&s.web==='empty');
   assert.deepEqual(await bounds(),free);
-  const mini=await bounds('fold','drag move 80 100');
-  assert.deepEqual(mini,{...free,x:705,y:128,w:60,h:60});
+  const bay={...free,x:1396,y:421,w:44,h:78};
+  assert.deepEqual(await bounds('fold'),bay);
+  assert.deepEqual(await bounds('edge set 1 right bad'),bay);
+  const mini=await bounds('drag move -1234 100');
+  assert.deepEqual(mini,{...bay,x:0,y:521});
+  const rail=await bounds('edge set 1 left rail');
+  assert.deepEqual(rail,{...mini,w:24,h:70,y:526});
+  assert.deepEqual(await bounds('edge set 1 left bay'),mini);
+  assert(JSON.parse(fs.readFileSync(storage,'utf8')).edgeLeft);
+  console.log('PASS: default 44 px mecha bay, nearest side on release, height preserved across styles');
   await seeBall('unknown',-1);
   db.chat(test.config.home);
   await waitFor(s=>s.switches>=before+2);
@@ -118,8 +126,19 @@ async function stop(){
   await seeBall('work',process.env.OFFICE_TEST_COLD==='1'?3:4);
   console.log('PASS: real bridge to hidden native agent badge, switch, live updates, folded restart');
   assert.equal(dock.status().state,'collapsed');
-  free=await bounds('expand');
-  assert.deepEqual(free,{...mini,w:556,h:704});await waitFor(s=>s.web==='paired');
+  // Reopening a cold bay starts WebView2 asynchronously. Switching before
+  // pairing must not destroy its parent window during controller creation.
+  assert.deepEqual(await bounds('expand','follow','fold'),{...start,x:1375,y:266,w:60,h:60,pin:0});
+  await waitFor(s=>s.state==='collapsed'&&s.orbReceiving);
+  assert.deepEqual(await bounds('expand'),{...start,pin:0});
+  await waitFor(s=>s.web==='paired'&&s.state==='expanded');
+  free=await bounds('float');
+  assert.deepEqual(free,{...mini,x:8,y:208,w:556,h:704});
+  console.log('PASS: rapid mode switch during WebView2 startup after a folded restart');
+  assert.deepEqual(await bounds('edge set 0 right bay','fold','drag move 80 100'),{...mini,x:88,y:308,w:60,h:60});
+  free=await bounds('expand','edge set 1 right bay');
+  assert.deepEqual(free,{...mini,x:88,y:216,w:556,h:704});
+  console.log('PASS: inward expansion with restored dimensions and optional free round orb');
   console.log('PASS: stays visible off-host, no native takeover, tracks chats, folded tab moves and stays folded across switches');
   await stop();dock.start();
   await waitFor(s=>s.state==='expanded'&&s.web==='paired'&&s.windowMode==='floating',27000);

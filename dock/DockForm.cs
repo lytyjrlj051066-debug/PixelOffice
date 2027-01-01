@@ -52,6 +52,13 @@ internal sealed partial class DockForm : Form {
         if(web==name&&(lastPulse-lastReport).TotalMilliseconds<3300)return;
         web=name;lastReport=lastPulse;Program.Send("web "+name);
     }
+    protected override void CreateHandle(){
+        // WinForms can widen a new taskbar window to the system minimum.
+        // Restore the small, shaped control before its first paint.
+        var target=Bounds;
+        base.CreateHandle();
+        if(manualFold&&Bounds!=target)Bounds=target;
+    }
     protected override void OnHandleCreated(EventArgs e){
         base.OnHandleCreated(e);
         // WinForms can replace the HWND when the taskbar visibility changes.
@@ -157,7 +164,7 @@ internal sealed partial class DockForm : Form {
         if(vis.Width<325*dpi||vis.Height<245*dpi){Withdraw();State("hidden");TrimPage();return;}
         bool folded=manualFold;
         Rectangle pos=Geometry.Position(frame,work,dpi,folded,large);
-        if(force||lastBounds!=pos||scale!=dpi||(!Visible&&!probe)){
+        if(force||lastBounds!=pos||scale!=dpi||(folded&&Bounds!=pos)||(!Visible&&!probe)){
             lastBounds=pos;scale=dpi;
             Bounds=pos;
             LayoutChildren(folded);
@@ -252,13 +259,25 @@ internal sealed partial class DockForm : Form {
                     lastTicket=DateTime.UtcNow;Program.Send("ticket");
                 }else if(msg=="paired"||msg=="empty"||msg=="wait"||msg=="manual"){
                     Web(msg);
+                }else if(msg!=null&&msg.StartsWith("appearance ",StringComparison.Ordinal)){
+                    SetAppearance(msg);
+                }else if(msg!=null&&msg.StartsWith("edge ",StringComparison.Ordinal)){
+                    EdgeMessage(msg);
                 }
             };
             initialized=true;
             core.Navigate(url);
         }catch(Exception ex){
             if(!quitting){Program.Fail(ex);FailPage();}
-        } finally {settingUp=false;}
+        } finally {
+            settingUp=false;
+            // A switch can arrive while the controller is being created.
+            // Apply only the latest mode, including after a failed load.
+            if(!quitting&&!IsDisposed&&ShowInTaskbar!=floating){
+                ShowInTaskbar=floating;
+                RefreshFrame(true);
+            }
+        }
     }
     protected override void Dispose(bool disposing){
         if(disposing){timer.Dispose();tips.Dispose();if(page!=null)DropPage();}

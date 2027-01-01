@@ -1,6 +1,6 @@
 # 构建与测试
 
-在源码根目录执行。下载的 Windows 发行 ZIP 仅含运行文件和说明，重新构建请使用 [v0.8.1 源码](https://github.com/lytyjrlj051066-debug/PixelOffice/tree/v0.8.1)。
+在源码根目录执行。下载的 Windows 发行 ZIP 仅含运行文件和说明，重新构建请使用 [v0.10.0 源码](https://github.com/lytyjrlj051066-debug/PixelOffice/tree/v0.10.0)。
 
 ## 单文件网页和本机服务
 
@@ -26,6 +26,8 @@ node tests/portable.test.cjs
 
 ```sh
 node tests/browser.test.cjs
+node tests/appearance.test.cjs
+node tests/edge-picker.test.cjs
 node tests/live-browser.test.cjs
 node tests/follow-browser.test.cjs
 node tests/supervisor.test.cjs
@@ -33,6 +35,7 @@ node tests/supervisor.test.cjs
 
 - 测试运行在独立无界面实例中。`OFFICE_HTML` 可指定待验证的单文件成品。未设置时读取构建目录中的 HTML。
 - 可选的 `OFFICE_PREVIEW` 指向已创建的截图目录。`tests/browser.test.cjs` 会生成 `demo-1440.png`，截图展示虚构花店项目。`tests/supervisor.test.cjs` 会生成模拟主子会话截图 `supervisor-demo-1440.png`。其他实时测试截图可能显示短期配对编号，不能直接发布。
+- `tests/appearance.test.cjs` 检查布局、混搭、预览与偏好读写。`tests/edge-picker.test.cjs` 检查左右预览、八款造型、取消与应用、写入失败提示和浏览器预览。以上两个测试分别生成 `look-editor.png` 与 `edge-default.png` 供文档选用。
 - 测试使用临时目录、模拟会话和随机本机端口。不会尝试自动批准正在运行的个人面板。文件夹测试使用模拟目录句柄，不会弹出系统文件选择器。
 
 ## Windows x64 桌面窗口
@@ -42,8 +45,10 @@ node tests/supervisor.test.cjs
 ```powershell
 & .\dock\build.ps1
 & .\tests\window.test.ps1
+& .\tests\host.test.ps1
 node tests/dock.test.cjs
 node tests/floating.test.cjs
+node tests/edge-bridge.test.cjs
 ```
 
 构建脚本默认从 Program Files 下的 Microsoft Office Power Query 组件目录读取引用。使用另一个可信本地目录时，请在当前 PowerShell 进程中执行以下命令。构建和控件测试使用 `-ComponentRoot`，窗口运行时读取 `PIXEL_OFFICE_WEBVIEW2`。
@@ -53,13 +58,19 @@ $componentRoot = (Read-Host '请输入本机 WebView2 组件目录').Trim('"')
 $env:PIXEL_OFFICE_WEBVIEW2 = $componentRoot
 & .\dock\build.ps1 -ComponentRoot $componentRoot
 & .\tests\window.test.ps1 -ComponentRoot $componentRoot
+& .\tests\host.test.ps1
 node tests/dock.test.cjs
 node tests/floating.test.cjs
+node tests/edge-bridge.test.cjs
 ```
 
-程序输出为 `dock/OfficeDock.exe`，不会自动部署。测试只打开隐藏的探测窗体，在工程目录下写入独立的 `dock-data` 缓存。建议用单独的工作副本。将 `OFFICE_TEST_COLD` 设为 `1` 可额外测试隐藏约 65 秒后释放网页和恢复配对。没有匹配组件时可只构建离线网页和浏览器版服务。
+构建输出为 `dock/OfficeDock.exe`，不会自动部署。请在独立的源码副本中运行测试，避免读写日常使用的程序目录。WebView2 测试会在工程目录下创建独立的 `dock-data` 缓存。没有匹配组件时可只构建离线网页和浏览器版服务。
 
-`window.test.ps1` 在独立目录编译隐藏窗体测试，检查按钮、缩放、工作区变更、偏好读写、悬浮球绘制和点击区域。支持读取系统圆角设置时，还会检查收起、展开和窗口句柄重建前后的属性。控件位图不包含 Windows 绘制的边框，最终外观需在桌面上复核。设置 `OFFICE_PREVIEW` 后可导出顶栏和悬浮球，`follow-tab-144.png` 对应 README 中的金色双人标牌。`orb.test.cjs` 使用模拟记录测试计数与对话切换。`floating.test.cjs` 通过匿名管道和模拟的本机端口验证切换、拖动、收起、计数和重连。控件测试在 7 档显示缩放下比较两种悬浮球的图像和透明区域。启用 `OFFICE_TEST_COLD=1` 时还会依次核对两种模式在网页释放后的人数更新，每种模式需要等待约 65 秒。
+- `window.test.ps1` 在临时目录中编译隐藏窗体测试，检查窗口按钮、偏好读写、缩放、停靠位置、绘制和点击范围。支持读取系统圆角设置时，还会检查收起、展开和重建窗口句柄前后的属性。导出的控件位图不包含 Windows 绘制的边框，最终外观需在桌面上复核。
+- 设置 `OFFICE_PREVIEW` 后可导出顶栏、圆球与八款贴边造型的左右预览。`follow-tab-144.png` 和 `edge-bay-right.png` 分别对应 README 中的跟随圆球与右侧机甲停靠舱。关闭自动贴边后，同一组模拟数据下，两种模式的圆球图像和透明区域应当一致。
+- `host.test.ps1` 需要 64 位 PowerShell。测试线程在独立的临时 Windows 桌面上创建模拟主窗口、托盘面板和菜单，检查跟随窗口是否会让位并恢复。测试不切换用户桌面。系统禁止创建独立桌面时，此项测试会停止并报错。
+- `orb.test.cjs` 用模拟记录验证计数与对话切换。`dock.test.cjs` 和 `floating.test.cjs` 用隐藏窗口、匿名管道和本机随机端口验证模式切换、拖动、收起、计数与重连。`edge-bridge.test.cjs` 在真实 WebView2 中操作合成测试页，确认读取默认值、取消、应用、保存回执和实际停靠尺寸。
+- 将 `OFFICE_TEST_COLD` 设为 `1`，可额外检查隐藏约 65 秒后网页释放和恢复配对。悬浮测试会依次检查两种模式下网页释放后的人数更新，每种模式约需等待 65 秒。
 
 ## 打包
 
@@ -76,6 +87,8 @@ node tests/floating.test.cjs
 ## 工程目录
 
 - `src` 保存页面、样式、交互和日志解析逻辑。`assets/room.png` 是 1536 × 1024 背景，工位坐标位于 `src/seats.js`。`src/floors.js` 管理分层和键盘定位，`src/supervisor.js` 绘制主管桌。
+- `src/appearance.js` 管理八款布局和每款保存的搭配。修改顶栏配色时，同步检查 `dock/WindowBar.cs` 的原生绘制效果。`src/edge-art.js` 提供造型预览，`src/edge-picker.js` 与 `src/edge-picker.css` 管理贴边设置页面。
 - `bridge` 负责账号筛选、本机接口、桌面状态读取、首次配置和 Windows 可选入口。
-- `dock` 保存跟随与自由悬浮窗口工程。`tests` 保存合成记录和回归测试。
+- `dock/FloatingWindow.cs` 管理窗口模式与拖动，`dock/AgentOrb.cs` 绘制圆球，`dock/EdgeArt.cs` 绘制贴边造型和点击轮廓。调整造型时请核对网页预览和窗口实际尺寸。`dock/WindowSettings.cs` 中的造型编号用于读取旧偏好，请保留已有顺序。
+- `tests` 保存合成记录和回归测试。
 - `docs` 保存本版测试范围、真实界面截图、实时连接说明和场景提示词。`examples` 保存可直接导入的演示 JSON。

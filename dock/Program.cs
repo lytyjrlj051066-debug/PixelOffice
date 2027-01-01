@@ -12,8 +12,8 @@ using System.Text.RegularExpressions;
 
 [assembly: AssemblyTitle("像素办公室 · 跟随与悬浮窗口")]
 [assembly: AssemblyProduct("像素办公室")]
-[assembly: AssemblyVersion("0.8.1.0")]
-[assembly: AssemblyFileVersion("0.8.1.0")]
+[assembly: AssemblyVersion("0.10.0.0")]
+[assembly: AssemblyFileVersion("0.10.0.0")]
 
 namespace PixelOffice {
 internal static class Program {
@@ -103,7 +103,17 @@ internal static class Program {
 
 internal static class Host {
     [StructLayout(LayoutKind.Sequential)] struct RECT {public int left,top,right,bottom;}
+    [StructLayout(LayoutKind.Sequential)] struct GuiThreadInfo {
+        public int size,flags;
+        public IntPtr active,focus,capture,menuOwner,moveSize,caret;
+        public RECT caretRect;
+    }
     [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] static extern bool GetGUIThreadInfo(uint thread,ref GuiThreadInfo info);
+    [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern IntPtr FindWindowEx(IntPtr parent,IntPtr after,string windowClass,string title);
+    delegate bool VisitWindow(IntPtr hwnd,IntPtr data);
+    [DllImport("user32.dll")] static extern bool EnumThreadWindows(uint thread,VisitWindow visit,IntPtr data);
+    [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern int GetClassName(IntPtr hwnd,StringBuilder name,int capacity);
     [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
     [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
     [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h,out RECT rect);
@@ -116,6 +126,7 @@ internal static class Host {
     [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr h,int id,out RECT value,int size);
     [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(Point p);
     [DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr h,uint flags);
+    [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h,uint command);
     [DllImport("user32.dll")] static extern bool IsChild(IntPtr parent,IntPtr child);
     [DllImport("user32.dll",EntryPoint="GetWindowLongPtrW")] static extern IntPtr GetWindowLongPtr(IntPtr h,int field);
     [DllImport("dwmapi.dll",EntryPoint="DwmGetWindowAttribute")] static extern int DwmFlag(IntPtr h,int id,out int value,int size);
@@ -138,11 +149,75 @@ internal static class Host {
             }
         } catch {return false;} finally {CloseHandle(p);}
     }
-    public static bool Area(IntPtr h,out Rectangle area,out double dpi) {
-        area=Rectangle.Empty;dpi=1;
+    // A tray flyout can be both a top-level window of the same executable
+    // and large enough to fit the dock. Its bounds are not a chat workspace.
+    internal static bool MainFrame(long style,long extended,bool owned){
+        const long WS_POPUP=0x80000000L,WS_CHILD=0x40000000L,WS_MAXIMIZE=0x01000000L;
+        const long WS_THICKFRAME=0x40000,WS_MINIMIZEBOX=0x20000,WS_MAXIMIZEBOX=0x10000;
+        const long WS_EX_TOPMOST=8,WS_EX_TOOLWINDOW=0x80,WS_EX_APPWINDOW=0x40000,WS_EX_NOACTIVATE=0x08000000;
+        if(owned||(style&(WS_POPUP|WS_CHILD))!=0||
+           (extended&(WS_EX_TOOLWINDOW|WS_EX_NOACTIVATE))!=0)return false;
+        // Chromium may remove the caption of the main window. Keep ordinary
+        // restored, snapped and maximized frames regardless of screen position.
+        bool app=(extended&WS_EX_APPWINDOW)!=0;
+        bool controls=(style&(WS_MINIMIZEBOX|WS_MAXIMIZEBOX))==(WS_MINIMIZEBOX|WS_MAXIMIZEBOX);
+        if(!app&&(!controls||(extended&WS_EX_TOPMOST)!=0))return false;
+        return (style&(WS_THICKFRAME|WS_MAXIMIZE))!=0;
+    }
+    static bool VisibleWindow(IntPtr h){
         if(h==IntPtr.Zero||!IsWindowVisible(h)||IsIconic(h))return false;
         int cloaked;
-        if(DwmFlag(h,14,out cloaked,4)==0&&cloaked!=0)return false;
+        return DwmFlag(h,14,out cloaked,4)!=0||cloaked==0;
+    }
+    // The notification area and menus need not take foreground focus.
+    static bool TrayOpen(string windowClass){
+        IntPtr w=IntPtr.Zero;
+        while((w=FindWindowEx(IntPtr.Zero,w,windowClass,null))!=IntPtr.Zero)
+            if(VisibleWindow(w))return true;
+        return false;
+    }
+    internal static bool InMenu(int flags){
+        const int GUI_INMENUMODE=4,GUI_SYSTEMMENUMODE=8,GUI_POPUPMENUMODE=16;
+        return (flags&(GUI_INMENUMODE|GUI_SYSTEMMENUMODE|GUI_POPUPMENUMODE))!=0;
+    }
+    // Chromium can draw a menu as a separate, non-activating top-level
+    // widget. Limit enumeration to the host UI thread. Skip ordinary second
+    // chat windows, tooltip-sized helpers and windows on other desktops.
+    static readonly VisitWindow CheckPeer=ContinuePast;
+    internal static bool PopupPeer(string name,int width,int height,double scale){
+        if(name=="#32768"||name=="Chrome_WidgetWin_2")return true;
+        return (name=="Chrome_WidgetWin_1"||name=="Chrome_WidgetWin_0")&&
+               width>=96*scale&&height>=60*scale;
+    }
+    static bool ContinuePast(IntPtr w,IntPtr h){
+        if(w==h||!VisibleWindow(w)||IsMainFrame(w))return true;
+        RECT r;
+        if(!GetWindowRect(w,out r))return true;
+        var name=new StringBuilder(48);
+        if(GetClassName(w,name,name.Capacity)==0)return true;
+        uint dpi=GetDpiForWindow(w);
+        return !PopupPeer(name.ToString(),r.right-r.left,r.bottom-r.top,dpi==0?1:dpi/96.0);
+    }
+    static bool Interrupted(IntPtr h){
+        var info=new GuiThreadInfo{size=Marshal.SizeOf(typeof(GuiThreadInfo))};
+        uint pid;
+        uint thread=GetWindowThreadProcessId(h,out pid);
+        return (GetGUIThreadInfo(0,ref info)&&info.active==h&&InMenu(info.flags))||
+               TrayOpen("TopLevelWindowForOverflowXamlIsland")||TrayOpen("NotifyIconOverflowWindow")||
+               thread==0||!EnumThreadWindows(thread,CheckPeer,h);
+    }
+    internal static bool IsMainFrame(IntPtr h){
+        const int GWL_STYLE=-16,GWL_EXSTYLE=-20;
+        const uint GW_OWNER=4;
+        return MainFrame(GetWindowLongPtr(h,GWL_STYLE).ToInt64(),
+                         GetWindowLongPtr(h,GWL_EXSTYLE).ToInt64(),GetWindow(h,GW_OWNER)!=IntPtr.Zero);
+    }
+    static bool Followable(IntPtr h){
+        return VisibleWindow(h)&&IsMainFrame(h)&&!Interrupted(h);
+    }
+    public static bool Area(IntPtr h,out Rectangle area,out double dpi) {
+        area=Rectangle.Empty;dpi=1;
+        if(!Followable(h))return false;
         RECT r;
         if(DwmGetWindowAttribute(h,9,out r,16)!=0&&!GetWindowRect(h,out r))return false;
         uint scale=GetDpiForWindow(h);
@@ -179,7 +254,7 @@ internal static class Host {
     const uint NO_FOCUS=0x0010|0x0200;
     public static bool ForegroundIs(IntPtr host,IntPtr own) {
         var front=GetForegroundWindow();
-        return host!=IntPtr.Zero&&(front==host||front==own);
+        return host!=IntPtr.Zero&&(front==host||front==own)&&Followable(host);
     }
     public static bool Place(IntPtr own,IntPtr host,Rectangle r) {
         // The only window whose z-order we change is our own. Do not activate it.

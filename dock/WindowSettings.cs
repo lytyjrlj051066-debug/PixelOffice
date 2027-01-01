@@ -15,6 +15,21 @@ internal sealed class WindowSettings {
     [DataMember(IsRequired=true)] public int x,y,width,height,workLeft,workTop;
     [DataMember(IsRequired=true)] public int dpi=96;
 
+    // Keep version 1 readable by older builds. Missing optional values (all
+    // zero) select the right, centered mecha bay for an existing installation.
+    // This order is the on-disk format, independent of the gallery order.
+    static readonly string[] edgeNames={"bay","peek","moon","cat","rail","arcade","shelf","rocket"};
+    [DataMember(EmitDefaultValue=false)] public int edgeStyle;
+    [DataMember(EmitDefaultValue=false)] public bool edgeOff;
+    [DataMember(EmitDefaultValue=false)] public bool edgeLeft;
+    [DataMember(EmitDefaultValue=false)] public int edgeOffset;
+    public string EdgeKey {get{return edgeNames[edgeStyle];}}
+    public static int StyleIndex(string key){return Array.IndexOf(edgeNames,key);}
+    void NormalizeEdge(){
+        if(edgeStyle<0||edgeStyle>=edgeNames.Length)edgeStyle=0;
+        if(edgeOffset < -5000||edgeOffset>5000)edgeOffset=0;
+    }
+
     public Rectangle Box {get{return new Rectangle(x,y,width,height);}}
     public void Remember(Rectangle box,Rectangle work,int monitorDpi) {
         x=box.X;y=box.Y;width=box.Width;height=box.Height;
@@ -33,7 +48,7 @@ internal sealed class WindowSettings {
             if(entry.Length>4096||(entry.Attributes&FileAttributes.ReparsePoint)!=0)throw new InvalidDataException();
             using(var input=new FileStream(file,FileMode.Open,FileAccess.Read,FileShare.Read)){
                 var settings=(WindowSettings)new DataContractJsonSerializer(typeof(WindowSettings)).ReadObject(input);
-                if(settings!=null&&settings.Valid())return settings;
+                if(settings!=null&&settings.Valid()){settings.NormalizeEdge();return settings;}
             }
         }catch(Exception){/* Ignore a broken, missing or inaccessible preference file. */}
         ok=false;
@@ -41,6 +56,7 @@ internal sealed class WindowSettings {
     }
     public bool Save(string file){
         if(!Valid())return false;
+        NormalizeEdge();
         string tmp=file+"."+Guid.NewGuid().ToString("N")+".tmp";
         bool created=false;
         try{
@@ -88,6 +104,30 @@ internal static class FloatingGeometry {
     public static Rectangle Compact(Rectangle expanded,Rectangle work,int dpi){
         int side=Math.Min(Math.Min(work.Width,work.Height),Px(AgentOrb.Side,dpi));
         return new Rectangle(Bound(expanded.X,work.Left,work.Right-side),Bound(expanded.Y,work.Top,work.Bottom-side),side,side);
+    }
+    // Store the height as a fraction of usable travel, so monitor changes,
+    // taskbar moves and different artwork heights can never strand the tab.
+    public static Rectangle Docked(Rectangle work,int dpi,WindowSettings settings){
+        var logical=EdgeArt.Logical(settings.EdgeKey);
+        int w=Math.Min(work.Width,Px(logical.Width,dpi)),h=Math.Min(work.Height,Px(logical.Height,dpi));
+        int y=(int)Math.Round((work.Height-h)*((settings.edgeOffset+5000)/10000.0));
+        return new Rectangle(settings.edgeLeft?work.Left:work.Right-w,work.Top+y,w,h);
+    }
+    public static void RememberEdge(WindowSettings settings,Point mouse,Rectangle original,Point grip,Rectangle work,int dpi){
+        settings.edgeLeft=mouse.X<work.X+work.Width/2;
+        int h=Docked(work,dpi,settings).Height,travel=work.Height-h;
+        int y=mouse.Y-work.Top-GrabOffset(grip.Y-original.Top,original.Height,h);
+        settings.edgeOffset=travel<=0?0:(int)Math.Round(10000.0*Bound(y,0,travel)/travel)-5000;
+    }
+    public static int GrabOffset(int distance,int original,int target){
+        return (int)Math.Round(Bound(distance,0,original)*target/(double)Math.Max(1,original));
+    }
+    public static Rectangle OpenInward(Rectangle expanded,Rectangle work,int dpi,WindowSettings settings){
+        var tab=Docked(work,dpi,settings);
+        int gap=Px(8,dpi);
+        expanded.X=settings.edgeLeft?work.Left+gap:work.Right-gap-expanded.Width;
+        expanded.Y=tab.Y+(tab.Height-expanded.Height)/2;
+        return Fit(expanded,work,dpi);
     }
     public static DragEdge Hit(Point p,Size size,int dpi){
         int edge=Px(6,dpi),corner=Px(15,dpi);
