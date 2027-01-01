@@ -52,9 +52,13 @@ internal sealed partial class DockForm : Form {
         if(web==name&&(lastPulse-lastReport).TotalMilliseconds<3300)return;
         web=name;lastReport=lastPulse;Program.Send("web "+name);
     }
+    protected override void OnHandleCreated(EventArgs e){
+        base.OnHandleCreated(e);
+        // WinForms can replace the HWND when the taskbar visibility changes.
+        Host.SetFrame(Handle,manualFold);
+    }
     public void BeginWatch() {
-        var hwnd=Handle;
-        Host.Round(hwnd);
+        if(!IsHandleCreated)CreateHandle();
         LayoutChildren(manualFold);
         var pipe=new Thread(ReadPipe){IsBackground=true,Name="Office parent pipe"};
         pipe.Start();

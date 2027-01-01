@@ -142,6 +142,7 @@ internal sealed partial class DockForm {
         }
         SuspendLayout();strip.SuspendLayout();
         int inside=Math.Max(1,w-2*edge);
+        if(open.Orb!=folded&&IsHandleCreated)Host.SetFrame(Handle,folded);
         open.Orb=folded;
         UpdateBallRegion();
         open.Visible=folded;open.Bounds=new Rectangle(edge,edge,inside,Math.Max(1,h-2*edge));

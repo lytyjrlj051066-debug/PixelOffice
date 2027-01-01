@@ -158,10 +158,7 @@ internal sealed partial class DockForm {
             if(toFree)RestoreWindow(previous);
             Cursor=Cursors.Default;
             ShowInTaskbar=toFree;
-            if(!probe){
-                Host.Round(Handle);
-                if(!toFree&&Host.Topmost(Handle))Host.Pin(Handle,false);
-            }
+            if(!probe&&!toFree&&Host.Topmost(Handle))Host.Pin(Handle,false);
             SetBarState();SaveWindow();
             lastBounds=Rectangle.Empty;checkAt=DateTime.MinValue;
             lastForeground=IntPtr.Zero;retryHost=DateTime.MinValue;

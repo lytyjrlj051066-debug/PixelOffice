@@ -12,8 +12,8 @@ using System.Text.RegularExpressions;
 
 [assembly: AssemblyTitle("像素办公室 · 跟随与悬浮窗口")]
 [assembly: AssemblyProduct("像素办公室")]
-[assembly: AssemblyVersion("0.8.0.0")]
-[assembly: AssemblyFileVersion("0.8.0.0")]
+[assembly: AssemblyVersion("0.8.1.0")]
+[assembly: AssemblyFileVersion("0.8.1.0")]
 
 namespace PixelOffice {
 internal static class Program {
@@ -163,9 +163,18 @@ internal static class Host {
     public static void Pin(IntPtr own,bool value){
         SetWindowPos(own,new IntPtr(value?-1:-2),0,0,0,0,NO_FOCUS|0x0001|0x0002);
     }
-    public static void Round(IntPtr own){
-        int style=2;
-        try {DwmSetWindowAttribute(own,33,ref style,4);}catch{}
+    public static void SetFrame(IntPtr own,bool orb){
+        // Windows 11 can draw a rounded rectangle outside the custom orb region.
+        // These are per-HWND preferences. Older DWM versions ignore unsupported attributes.
+        const int DWMWA_WINDOW_CORNER_PREFERENCE=33,DWMWA_BORDER_COLOR=34;
+        const int DWMWCP_DONOTROUND=1,DWMWCP_ROUND=2;
+        const int DWMWA_COLOR_NONE=-2,DWMWA_COLOR_DEFAULT=-1;
+        int corners=orb?DWMWCP_DONOTROUND:DWMWCP_ROUND;
+        int border=orb?DWMWA_COLOR_NONE:DWMWA_COLOR_DEFAULT;
+        try {
+            DwmSetWindowAttribute(own,DWMWA_BORDER_COLOR,ref border,sizeof(int));
+            DwmSetWindowAttribute(own,DWMWA_WINDOW_CORNER_PREFERENCE,ref corners,sizeof(int));
+        }catch(DllNotFoundException){}catch(EntryPointNotFoundException){}
     }
     const uint NO_FOCUS=0x0010|0x0200;
     public static bool ForegroundIs(IntPtr host,IntPtr own) {

@@ -1,6 +1,6 @@
 {
   "name": "pixel-office-viewer",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "private": true,
   "description": "像素办公室，本机只读 Codex 实时会话看板",
   "scripts": {

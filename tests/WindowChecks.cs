@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Drawing.Imaging;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 namespace PixelOffice {
@@ -101,6 +102,19 @@ internal static class WindowChecks {
 
 internal sealed partial class DockForm {
     void Expect(bool good,string message){WindowChecks.Assert(good,message);}
+    [DllImport("dwmapi.dll")]
+    static extern int DwmGetWindowAttribute(IntPtr hwnd,int id,out int value,int size);
+    bool canReadCorners;
+    void CheckFrame(bool orb){
+        // DrawToBitmap does not include the desktop compositor's rectangular outline.
+        // Check the real HWND too. Corner preference is readable on Windows 11.
+        int corner;
+        int hr=DwmGetWindowAttribute(Handle,33,out corner,sizeof(int));
+        if(hr==0)canReadCorners=true;
+        if(canReadCorners)Expect(hr==0&&corner==(orb?1:2),
+            "unexpected DWM corner preference for "+(orb?"orb":"expanded window")+": "+corner);
+        Expect((Region!=null)==orb,"window shape must match the selected frame");
+    }
     void ClickButton(BarButton target){
         target.CreateControl();
         InvokeOnClick(target,EventArgs.Empty);
@@ -113,7 +127,9 @@ internal sealed partial class DockForm {
     internal void CheckRestored(){
         CheckStart();
         Expect(floating&&manualFold&&!prefs.pinned&&state=="collapsed","folded startup");
+        CheckFrame(true);
         ClickButton(open);Expect(state=="expanded"&&floating&&!manualFold,"open after restart");
+        CheckFrame(false);
         Console.WriteLine("PASS folded restart and click-to-expand");
     }
     internal void CheckControls(string preview){
@@ -130,6 +146,7 @@ internal sealed partial class DockForm {
         ClickButton(fold);
         Expect(manualFold&&Width==60&&Height==60&&open.Bounds==ClientRectangle&&open.Orb,"follow orb");
         Expect(Region!=null&&!Region.IsVisible(0,0)&&Region.IsVisible(14,49)&&Region.IsVisible(50,49),"follow hit area");
+        CheckFrame(true);
         Receive("orb 9 work 3");
         Expect(open.Agents==3&&open.TaskKind=="work"&&tips.GetToolTip(open).Contains("3 个"),"follow badge live");
         Expect(open.AccessibleDescription.Contains("跟随 Codex")&&!tips.GetToolTip(open).Contains("拖动"),"follow hint");
@@ -142,12 +159,18 @@ internal sealed partial class DockForm {
         Expect(open.Agents<0&&open.TaskKind=="unknown","attached expiry on normal timer");
         Receive("orb 9 work 8");Receive("layout full 10");
         Expect(!manualFold&&Width==496&&Region==null&&!open.Orb&&open.Agents<0,"follow chat change opens cleanly");
+        CheckFrame(false);
         ClickButton(fold);Receive("orb 9 work 99");Expect(open.Agents<0,"late old chat total");
         Receive("orb 10 work 0");Expect(open.Agents==0,"real zero after new fold");
         ClickButton(open);Expect(!manualFold&&Width==496&&Region==null&&!open.Orb,"follow reopen");
+        CheckFrame(false);
         ClickButton(floatButton);Expect(ShowInTaskbar&&floating&&floatButton.Selected&&!followButton.Selected&&pinButton.Selected,"floating selection");
+        CheckFrame(false);
         ClickButton(pinButton);Expect(!prefs.pinned&&!pinButton.Selected&&pinButton.Text=="置顶","pin");
         ClickButton(fold);Expect(manualFold&&Width==60&&Height==60&&open.Bounds==ClientRectangle,"floating fold");
+        CheckFrame(true);
+        RecreateHandle();
+        CheckFrame(true);
         CheckOrb(preview);
         Point start=Bounds.Location;
         BeginDrag(start,DragEdge.Move,open);
@@ -157,6 +180,8 @@ internal sealed partial class DockForm {
         EndDrag();Application.DoEvents();
         BeginDrag(Bounds.Location,DragEdge.Move,open);ClickButton(open);
         Expect(!manualFold&&moving==DragEdge.None&&Width==496&&Region==null&&!open.Orb,"a normal click must expand and restore the rectangular window");
+        CheckFrame(false);
+        Console.WriteLine(canReadCorners?"PASS DWM frame: follow, floating, restored handle and expansion":"SKIP DWM preference readback unavailable");
         ClickButton(followButton);Expect(!ShowInTaskbar&&!floating&&large&&Width==496,"retained follow width");
         ClickButton(resize);Expect(!large&&Width==404,"restore normal width");
         var followImages=new System.Collections.Generic.Dictionary<int,byte[]>();
@@ -193,6 +218,11 @@ internal sealed partial class DockForm {
                 var image=PaintBar(preview==null?null:Path.Combine(preview,name),true);
                 if(!floating)followImages.Add(dpi,image);
                 else Expect(System.Linq.Enumerable.SequenceEqual(followImages[dpi],image),"mismatched orb at "+dpi);
+                if(preview!=null&&dpi==144){
+                    UpdateBall("work",0);
+                    PaintBar(Path.Combine(preview,(floating?"floating":"follow")+"-zero-144.png"),true);
+                    UpdateBall("work",3);
+                }
             }
             scale=1;ClientSize=original;LayoutChildren(true);
             if(!floating)ClickButton(open);

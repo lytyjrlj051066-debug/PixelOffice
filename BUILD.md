@@ -1,6 +1,6 @@
 # 构建与测试
 
-在源码根目录执行。下载的 Windows 发行 ZIP 仅含运行文件和说明，重新构建请使用 [v0.8.0 源码](https://github.com/lytyjrlj051066-debug/PixelOffice/tree/v0.8.0)。
+在源码根目录执行。下载的 Windows 发行 ZIP 仅含运行文件和说明，重新构建请使用 [v0.8.1 源码](https://github.com/lytyjrlj051066-debug/PixelOffice/tree/v0.8.1)。
 
 ## 单文件网页和本机服务
 
@@ -59,7 +59,7 @@ node tests/floating.test.cjs
 
 程序输出为 `dock/OfficeDock.exe`，不会自动部署。测试只打开隐藏的探测窗体，在工程目录下写入独立的 `dock-data` 缓存。建议用单独的工作副本。将 `OFFICE_TEST_COLD` 设为 `1` 可额外测试隐藏约 65 秒后释放网页和恢复配对。没有匹配组件时可只构建离线网页和浏览器版服务。
 
-`window.test.ps1` 在独立目录编译隐藏窗体测试，检查按钮、缩放、工作区变更、偏好读写、悬浮球绘制和点击区域。设置 `OFFICE_PREVIEW` 后可导出顶栏和悬浮球，`follow-tab-144.png` 对应 README 中的金色双人标牌。`orb.test.cjs` 使用模拟记录测试计数与对话切换。`floating.test.cjs` 通过匿名管道和模拟的本机端口验证切换、拖动、收起、计数和重连。控件测试在 7 档显示缩放下比较两种悬浮球的图像和透明区域。启用 `OFFICE_TEST_COLD=1` 时还会依次核对两种模式在网页释放后的人数更新，每种模式需要等待约 65 秒。
+`window.test.ps1` 在独立目录编译隐藏窗体测试，检查按钮、缩放、工作区变更、偏好读写、悬浮球绘制和点击区域。支持读取系统圆角设置时，还会检查收起、展开和窗口句柄重建前后的属性。控件位图不包含 Windows 绘制的边框，最终外观需在桌面上复核。设置 `OFFICE_PREVIEW` 后可导出顶栏和悬浮球，`follow-tab-144.png` 对应 README 中的金色双人标牌。`orb.test.cjs` 使用模拟记录测试计数与对话切换。`floating.test.cjs` 通过匿名管道和模拟的本机端口验证切换、拖动、收起、计数和重连。控件测试在 7 档显示缩放下比较两种悬浮球的图像和透明区域。启用 `OFFICE_TEST_COLD=1` 时还会依次核对两种模式在网页释放后的人数更新，每种模式需要等待约 65 秒。
 
 ## 打包
 
